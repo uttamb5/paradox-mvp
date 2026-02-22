@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Risk Management | PARADOX</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#0f1729",
+                        "background-light": "#f6f7f8",
+                        "background-dark": "#14171e",
+                    },
+                    fontFamily: {
+                        "display": ["Inter", "sans-serif"]
+                    },
+                    borderRadius: {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                },
+            },
+        }
+    </script>
+<style>
+        body { font-family: 'Inter', sans-serif; }
+        .heatmap-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; }
+        .heatmap-cell { aspect-ratio: 1; border-radius: 4px; }
+    </style>
+</head>
+<body class="bg-background-light dark:bg-background-dark text-slate-900 dark:text-slate-100 font-display">
+<div class="flex h-screen overflow-hidden">
+<!-- Sidebar Navigation -->
+<aside class="w-64 border-r border-slate-200 dark:border-slate-800 bg-white dark:bg-background-dark flex flex-col">
+<a href="../generated_screen_2/code.html" class="p-6 flex items-center gap-3">
+<div class="w-8 h-8 bg-primary rounded-lg flex items-center justify-center text-white">
+<span class="material-symbols-outlined">account_balance</span>
+</div>
+<div>
+<h1 class="text-primary dark:text-white font-bold text-lg leading-none">PARADOX</h1>
+<p class="text-slate-500 text-xs mt-1">Asset Management</p>
+</div>
+</a>
+<nav class="flex-1 px-4 space-y-1 mt-4">
+<a class="flex items-center gap-3 px-3 py-2 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition-colors" href="../main_dashboard_overview/code.html">
+<span class="material-symbols-outlined text-xl">dashboard</span>
+<span class="text-sm font-medium">Overview</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition-colors" href="../financial_metrics_dashboard/code.html"><span class="material-symbols-outlined text-xl">payments</span><span class="text-sm font-medium">Financial Metrics</span></a><a class="flex items-center gap-3 px-3 py-2 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition-colors" href="../risk_management_dashboard/code.html"><span class="material-symbols-outlined text-xl">pie_chart</span><span class="text-sm font-medium">Portfolio Analysis</span></a>
+<a class="flex items-center gap-3 px-3 py-2 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition-colors" href="../compliance_dashboard/code.html"><span class="material-symbols-outlined text-xl">fact_check</span><span class="text-sm font-medium">Compliance</span></a>
+<a class="flex items-center gap-3 px-3 py-2 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition-colors" href="../compliance_dashboard/code.html">
+<span class="material-symbols-outlined text-xl">assessment</span>
+<span class="text-sm font-medium">Reports</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition-colors" href="../generated_screen_2/code.html">
+<span class="material-symbols-outlined text-xl">home</span>
+<span class="text-sm font-medium">Home</span>
+</a>
+</nav>
+<div class="p-4 border-t border-slate-200 dark:border-slate-800">
+<div class="flex items-center gap-3 p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">
+<div class="w-8 h-8 rounded-full bg-slate-200 overflow-hidden">
+<img alt="User Profile" data-alt="Professional headshot of a business executive" src="https://lh3.googleusercontent.com/aida-public/AB6AXuA7GNndlj7kMpmAoZWuXJcM0fxr42ZZ7FOn7m-TEcwqnwv1hA1SFG8cgIu2Mj0O3y7_vG5Y2J-3W_7i2FPRIq5yhDblgU2QPJJllze0uqSAZi4QByUVdm0zlDjMkJYBP3S1gN9eoQBxq_u4gt9-LGwThze2ffwcA_UjtrXADYEZnvjKLzFI1bYWoR3lySAbdExyx3CSLqs_VZaX5GBLmoI0cb73-1wnKdCtJ4id30db0sLCYv7IikkFjO80hjQUyz1excBGf7Axbz4"/>
+</div>
+<div class="flex-1 overflow-hidden">
+<p class="text-sm font-semibold truncate">Alex Chen</p>
+<p class="text-xs text-slate-500 truncate">Portfolio Manager</p>
+</div>
+</div>
+</div>
+</aside>
+<!-- Main Content Area -->
+<main class="flex-1 flex flex-col min-w-0 overflow-hidden">
+<!-- Header -->
+<header class="h-16 border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-background-dark px-8 flex items-center justify-between">
+<div class="flex items-center gap-4">
+<h2 class="text-xl font-bold">Risk Management</h2>
+<div class="flex items-center bg-slate-100 dark:bg-slate-800 rounded-lg p-1 ml-4">
+<button class="px-3 py-1 text-xs font-medium rounded-md bg-white dark:bg-slate-700 shadow-sm">Real-time</button>
+<button class="px-3 py-1 text-xs font-medium text-slate-500">History</button>
+</div>
+</div>
+<div class="flex items-center gap-4">
+<div class="relative">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xl">search</span>
+<input class="pl-10 pr-4 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm focus:ring-2 focus:ring-primary w-64" placeholder="Search risks..." type="text"/>
+</div>
+<button class="p-2 text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg">
+<span class="material-symbols-outlined">notifications</span>
+</button>
+</div>
+</header>
+<!-- Scrollable Content -->
+<div class="flex-1 overflow-y-auto p-8 bg-background-light dark:bg-background-dark">
+<!-- KPI Summary -->
+<div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+<div class="bg-white dark:bg-slate-900 p-6 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm">
+<p class="text-sm text-slate-500 mb-1">Overall Risk Score</p>
+<div class="flex items-end justify-between">
+<h3 class="text-3xl font-bold">Medium-High</h3>
+<span class="flex items-center text-red-500 text-sm font-medium">
+<span class="material-symbols-outlined text-sm">trending_up</span>
+                                +2.4%
+                            </span>
+</div>
+</div>
+<div class="bg-white dark:bg-slate-900 p-6 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm">
+<p class="text-sm text-slate-500 mb-1">Total Debt at Risk</p>
+<div class="flex items-end justify-between">
+<h3 class="text-3xl font-bold">$42.5M</h3>
+<span class="flex items-center text-green-500 text-sm font-medium">
+<span class="material-symbols-outlined text-sm">trending_down</span>
+                                -5.1%
+                            </span>
+</div>
+</div>
+<div class="bg-white dark:bg-slate-900 p-6 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm">
+<p class="text-sm text-slate-500 mb-1">Portfolio Compliance</p>
+<div class="flex items-end justify-between">
+<h3 class="text-3xl font-bold">94.2%</h3>
+<span class="flex items-center text-amber-500 text-sm font-medium">
+<span class="material-symbols-outlined text-sm">horizontal_rule</span>
+                                Stable
+                            </span>
+</div>
+</div>
+</div>
+<!-- Main Risk Visuals Grid -->
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+<!-- Risk Heatmap -->
+<div class="bg-white dark:bg-slate-900 p-6 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col">
+<div class="flex items-center justify-between mb-6">
+<h4 class="font-bold">Risk Heatmap: Probability vs Impact</h4>
+<span class="material-symbols-outlined text-slate-400 cursor-pointer">info</span>
+</div>
+<div class="flex-1 flex flex-col">
+<div class="flex flex-1">
+<!-- Y-axis label -->
+<div class="w-8 flex flex-col justify-between py-4 text-[10px] font-bold text-slate-400 uppercase tracking-widest text-center">
+<div class="rotate-[-90deg] whitespace-nowrap">Probability</div>
+</div>
+<!-- Grid -->
+<div class="flex-1 flex flex-col gap-1">
+<div class="heatmap-grid flex-1">
+<!-- Row 5 (High Prob) -->
+<div class="heatmap-cell bg-amber-100 dark:bg-amber-900/30"></div>
+<div class="heatmap-cell bg-amber-200 dark:bg-amber-900/50"></div>
+<div class="heatmap-cell bg-amber-400 dark:bg-amber-800"></div>
+<div class="heatmap-cell bg-red-400 dark:bg-red-800"></div>
+<div class="heatmap-cell bg-red-600 dark:bg-red-700 flex items-center justify-center">
+<div class="w-3 h-3 bg-white rounded-full ring-4 ring-white/20"></div>
+</div>
+<!-- Row 4 -->
+<div class="heatmap-cell bg-green-100 dark:bg-green-900/20"></div>
+<div class="heatmap-cell bg-amber-100 dark:bg-amber-900/20"></div>
+<div class="heatmap-cell bg-amber-300 dark:bg-amber-900/60"></div>
+<div class="heatmap-cell bg-amber-500 dark:bg-amber-800"></div>
+<div class="heatmap-cell bg-red-400 dark:bg-red-900/80"></div>
+<!-- Row 3 -->
+<div class="heatmap-cell bg-green-100 dark:bg-green-900/20"></div>
+<div class="heatmap-cell bg-green-200 dark:bg-green-900/40"></div>
+<div class="heatmap-cell bg-amber-200 dark:bg-amber-900/40"></div>
+<div class="heatmap-cell bg-amber-400 dark:bg-amber-800"></div>
+<div class="heatmap-cell bg-amber-500 dark:bg-amber-900/60"></div>
+<!-- Row 2 -->
+<div class="heatmap-cell bg-green-50 dark:bg-green-900/10"></div>
+<div class="heatmap-cell bg-green-100 dark:bg-green-900/20"></div>
+<div class="heatmap-cell bg-green-200 dark:bg-green-900/40"></div>
+<div class="heatmap-cell bg-amber-100 dark:bg-amber-900/20"></div>
+<div class="heatmap-cell bg-amber-300 dark:bg-amber-900/50"></div>
+<!-- Row 1 (Low Prob) -->
+<div class="heatmap-cell bg-green-50 dark:bg-green-900/10"></div>
+<div class="heatmap-cell bg-green-50 dark:bg-green-900/10"></div>
+<div class="heatmap-cell bg-green-100 dark:bg-green-900/20"></div>
+<div class="heatmap-cell bg-green-200 dark:bg-green-900/40"></div>
+<div class="heatmap-cell bg-amber-100 dark:bg-amber-900/20"></div>
+</div>
+<!-- X-axis labels -->
+<div class="flex justify-between px-2 text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-2">
+<span>Insignificant</span>
+<span>Minor</span>
+<span>Moderate</span>
+<span>Major</span>
+<span>Catastrophic</span>
+</div>
+<div class="text-center text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-1">Impact Severity</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Debt Maturity Profile -->
+<div class="bg-white dark:bg-slate-900 p-6 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm">
+<div class="flex items-center justify-between mb-6">
+<h4 class="font-bold">Debt Maturity Profile</h4>
+<div class="flex gap-2">
+<div class="flex items-center gap-1.5">
+<span class="w-2 h-2 rounded-full bg-primary"></span>
+<span class="text-xs text-slate-500">Fixed</span>
+</div>
+<div class="flex items-center gap-1.5">
+<span class="w-2 h-2 rounded-full bg-slate-300"></span>
+<span class="text-xs text-slate-500">Variable</span>
+</div>
+</div>
+</div>
+<div class="h-64 flex items-end gap-6 px-4 pb-8 border-b border-slate-100 dark:border-slate-800">
+<div class="flex-1 flex flex-col items-center gap-2">
+<div class="w-full bg-primary rounded-t-sm" style="height: 20%"></div>
+<span class="text-[10px] text-slate-400 font-medium">2024</span>
+</div>
+<div class="flex-1 flex flex-col items-center gap-2">
+<div class="w-full bg-primary/80 rounded-t-sm" style="height: 45%"></div>
+<span class="text-[10px] text-slate-400 font-medium">2025</span>
+</div>
+<div class="flex-1 flex flex-col items-center gap-2">
+<div class="w-full flex flex-col">
+<div class="bg-slate-300 h-12 w-full"></div>
+<div class="bg-primary h-48 w-full rounded-t-sm"></div>
+</div>
+<span class="text-[10px] text-slate-400 font-medium">2026</span>
+</div>
+<div class="flex-1 flex flex-col items-center gap-2">
+<div class="w-full bg-primary/60 rounded-t-sm" style="height: 30%"></div>
+<span class="text-[10px] text-slate-400 font-medium">2027</span>
+</div>
+<div class="flex-1 flex flex-col items-center gap-2">
+<div class="w-full bg-primary/90 rounded-t-sm" style="height: 85%"></div>
+<span class="text-[10px] text-slate-400 font-medium">2028+</span>
+</div>
+</div>
+<div class="mt-4 flex items-center justify-between">
+<p class="text-sm text-slate-500">Next critical cliff: <span class="text-slate-900 dark:text-white font-semibold">Aug 2026 ($18.4M)</span></p>
+<button class="text-xs font-bold text-primary dark:text-slate-300 hover:underline">View Schedule</button>
+</div>
+</div>
+</div>
+<!-- Bottom Row: Tenant Credit and Compliance -->
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+<!-- Tenant Credit Rating Distribution -->
+<div class="bg-white dark:bg-slate-900 p-6 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col">
+<h4 class="font-bold mb-6">Tenant Credit Rating</h4>
+<div class="flex-1 flex items-center justify-center py-4">
+<div class="relative w-40 h-40">
+<svg class="w-full h-full transform -rotate-90" viewbox="0 0 36 36">
+<circle cx="18" cy="18" fill="transparent" r="16" stroke="#f1f5f9" stroke-width="3"></circle>
+<circle cx="18" cy="18" fill="transparent" r="16" stroke="#0f1729" stroke-dasharray="65 100" stroke-width="3"></circle>
+<circle cx="18" cy="18" fill="transparent" r="16" stroke="#64748b" stroke-dasharray="25 100" stroke-dashoffset="-65" stroke-width="3"></circle>
+<circle cx="18" cy="18" fill="transparent" r="16" stroke="#ef4444" stroke-dasharray="10 100" stroke-dashoffset="-90" stroke-width="3"></circle>
+</svg>
+<div class="absolute inset-0 flex flex-col items-center justify-center">
+<span class="text-2xl font-bold">88%</span>
+<span class="text-[10px] text-slate-500 uppercase">Investment Grade</span>
+</div>
+</div>
+</div>
+<div class="space-y-2 mt-4">
+<div class="flex items-center justify-between text-xs">
+<div class="flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-primary"></span>
+<span class="text-slate-600 dark:text-slate-400">AAA to A-</span>
+</div>
+<span class="font-semibold">65%</span>
+</div>
+<div class="flex items-center justify-between text-xs">
+<div class="flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-slate-500"></span>
+<span class="text-slate-600 dark:text-slate-400">BBB to BB+</span>
+</div>
+<span class="font-semibold">25%</span>
+</div>
+<div class="flex items-center justify-between text-xs">
+<div class="flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-red-500"></span>
+<span class="text-slate-600 dark:text-slate-400">Below Investment</span>
+</div>
+<span class="font-semibold">10%</span>
+</div>
+</div>
+</div>
+<!-- Compliance Checklist -->
+<div class="lg:col-span-2 bg-white dark:bg-slate-900 p-6 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm">
+<div class="flex items-center justify-between mb-6">
+<h4 class="font-bold">Compliance Checklist Status</h4>
+<button class="text-xs bg-slate-100 dark:bg-slate-800 px-3 py-1.5 rounded-lg font-medium hover:bg-slate-200">Run Audit</button>
+</div>
+<div class="overflow-x-auto">
+<table class="w-full text-left">
+<thead>
+<tr class="text-xs text-slate-500 border-b border-slate-100 dark:border-slate-800">
+<th class="pb-3 font-medium">Compliance Item</th>
+<th class="pb-3 font-medium">Last Reviewed</th>
+<th class="pb-3 font-medium">Responsible Party</th>
+<th class="pb-3 font-medium">Status</th>
+<th class="pb-3"></th>
+</tr>
+</thead>
+<tbody class="text-sm">
+<tr class="border-b border-slate-50 dark:border-slate-800/50">
+<td class="py-4 font-medium">Environmental Certification Renewal</td>
+<td class="py-4 text-slate-500">Oct 12, 2023</td>
+<td class="py-4">GreenOps LLC</td>
+<td class="py-4">
+<span class="inline-flex items-center gap-1.5 px-2 py-1 rounded-md bg-green-50 dark:bg-green-900/20 text-green-600 dark:text-green-400 text-xs font-medium">
+<span class="w-1.5 h-1.5 rounded-full bg-green-500"></span>
+                                                Pass
+                                            </span>
+</td>
+<td class="py-4 text-right">
+<span class="material-symbols-outlined text-slate-400 cursor-pointer text-lg">more_vert</span>
+</td>
+</tr>
+<tr class="border-b border-slate-50 dark:border-slate-800/50">
+<td class="py-4 font-medium">Lender Covenant Compliance</td>
+<td class="py-4 text-slate-500">Nov 01, 2023</td>
+<td class="py-4">Treasury Dept</td>
+<td class="py-4">
+<span class="inline-flex items-center gap-1.5 px-2 py-1 rounded-md bg-amber-50 dark:bg-amber-900/20 text-amber-600 dark:text-amber-400 text-xs font-medium">
+<span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+                                                Pending Review
+                                            </span>
+</td>
+<td class="py-4 text-right">
+<span class="material-symbols-outlined text-slate-400 cursor-pointer text-lg">more_vert</span>
+</td>
+</tr>
+<tr class="border-b border-slate-50 dark:border-slate-800/50">
+<td class="py-4 font-medium">General Liability Insurance Renewal</td>
+<td class="py-4 text-slate-500">Oct 28, 2023</td>
+<td class="py-4">Risk Management</td>
+<td class="py-4">
+<span class="inline-flex items-center gap-1.5 px-2 py-1 rounded-md bg-red-50 dark:bg-red-900/20 text-red-600 dark:text-red-400 text-xs font-medium">
+<span class="w-1.5 h-1.5 rounded-full bg-red-500"></span>
+                                                Expiring Soon
+                                            </span>
+</td>
+<td class="py-4 text-right">
+<span class="material-symbols-outlined text-slate-400 cursor-pointer text-lg">more_vert</span>
+</td>
+</tr>
+<tr>
+<td class="py-4 font-medium">Building Safety Audit</td>
+<td class="py-4 text-slate-500">Nov 15, 2023</td>
+<td class="py-4">Facilities Mgr</td>
+<td class="py-4">
+<span class="inline-flex items-center gap-1.5 px-2 py-1 rounded-md bg-green-50 dark:bg-green-900/20 text-green-600 dark:text-green-400 text-xs font-medium">
+<span class="w-1.5 h-1.5 rounded-full bg-green-500"></span>
+                                                Pass
+                                            </span>
+</td>
+<td class="py-4 text-right">
+<span class="material-symbols-outlined text-slate-400 cursor-pointer text-lg">more_vert</span>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</div>
+</main>
+</div>
+</body></html>

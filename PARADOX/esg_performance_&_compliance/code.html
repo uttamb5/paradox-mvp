@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>PARADOX | ESG Performance & Compliance</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap"
+        rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
+        rel="stylesheet" />
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#0f1729",
+                        "primary-hover": "#1a2744",
+                        "accent-baseline": "#3b82f6",
+                        "accent-stressed": "#f59e0b",
+                        "accent-accel": "#10b981",
+                        "background-light": "#f6f7f8",
+                        "background-dark": "#10131c",
+                        "surface": "#1b1f2d",
+                        "border-dark": "#252a3a",
+                    },
+                    fontFamily: { display: ["Inter"] },
+                    borderRadius: { DEFAULT: "0.25rem", lg: "0.5rem", xl: "0.75rem", "2xl": "1rem", full: "9999px" },
+                    width: { "context-panel": "320px" },
+                },
+            },
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        :root {
+            --scenario-color: #3b82f6;
+            --scenario-bg: rgba(59, 130, 246, .12);
+        }
+
+        .scenario-baseline {
+            --scenario-color: #3b82f6;
+            --scenario-bg: rgba(59, 130, 246, .12);
+        }
+
+        .scenario-stressed {
+            --scenario-color: #f59e0b;
+            --scenario-bg: rgba(245, 158, 11, .12);
+        }
+
+        .scenario-accel {
+            --scenario-color: #10b981;
+            --scenario-bg: rgba(16, 185, 129, .12);
+        }
+
+        .sp {
+            color: var(--scenario-color);
+            background: var(--scenario-bg);
+            border-color: var(--scenario-color);
+        }
+
+        #sidebar {
+            transition: width 250ms ease;
+        }
+
+        #sidebar.collapsed {
+            width: 56px !important;
+        }
+
+        #sidebar.collapsed .nav-label,
+        #sidebar.collapsed .sidebar-brand-text,
+        #sidebar.collapsed .nav-section-label,
+        #sidebar.collapsed .sidebar-footer-text {
+            display: none;
+        }
+
+        #sidebar.collapsed .sidebar-brand {
+            justify-content: center;
+            padding: 1.25rem 0;
+        }
+
+        #sidebar.collapsed .nav-link {
+            justify-content: center;
+            padding: 0.625rem 0;
+        }
+
+        .nav-link {
+            position: relative;
+        }
+
+        .nav-link-active-bar {
+            position: absolute;
+            left: 0;
+            top: 20%;
+            bottom: 20%;
+            width: 3px;
+            border-radius: 0 3px 3px 0;
+            background: var(--scenario-color);
+            opacity: 0;
+            transition: opacity 200ms;
+        }
+
+        .nav-link.active .nav-link-active-bar {
+            opacity: 1;
+        }
+
+        .nav-link.active {
+            background: rgba(255, 255, 255, 0.08);
+            color: #fff;
+        }
+
+        #context-panel {
+            width: 0;
+            overflow: hidden;
+            transition: width 280ms cubic-bezier(0.4, 0, 0.2, 1);
+            flex-shrink: 0;
+        }
+
+        #context-panel.open {
+            width: 320px;
+        }
+
+        #context-panel .panel-inner {
+            width: 320px;
+        }
+
+        .dropdown-menu {
+            display: none;
+        }
+
+        .dropdown-menu.open {
+            display: block;
+        }
+
+        @keyframes run-pulse {
+
+            0%,
+            100% {
+                box-shadow: 0 0 0 0 rgba(59, 130, 246, 0.5)
+            }
+
+            50% {
+                box-shadow: 0 0 0 8px rgba(59, 130, 246, 0)
+            }
+        }
+
+        .run-pulse {
+            animation: run-pulse 2.4s infinite;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .spin {
+            animation: spin 1s linear infinite;
+        }
+
+        .heatmap-cell-low {
+            background-color: rgba(59, 130, 246, 0.15);
+            border-left: 3px solid rgba(59, 130, 246, 0.6);
+        }
+
+        .heatmap-cell-mid {
+            background-color: rgba(245, 158, 11, 0.10);
+            border-left: 3px solid rgba(245, 158, 11, 0.5);
+        }
+
+        .heatmap-cell-high {
+            background-color: rgba(239, 68, 68, 0.10);
+            border-left: 3px solid rgba(239, 68, 68, 0.5);
+        }
+    </style>
+</head>
+
+<body id="app-body" class="scenario-baseline bg-background-dark text-slate-100 font-display h-screen overflow-hidden">
+    <div class="flex h-full">
+
+        <!-- LEFT NAV RAIL -->
+        <aside id="sidebar" class="w-64 bg-primary flex flex-col flex-shrink-0 border-r border-border-dark">
+            <a href="../index.html"
+                class="sidebar-brand p-5 flex items-center gap-3 hover:bg-white/5 transition-colors cursor-pointer">
+                <div class="size-9 rounded-lg bg-white/10 flex items-center justify-center shrink-0">
+                    <span class="material-symbols-outlined text-white text-xl"
+                        style="font-variation-settings:'FILL' 1">blur_on</span>
+                </div>
+                <div class="sidebar-brand-text">
+                    <p class="text-base font-black leading-none tracking-tight">PARADOX</p>
+                    <p class="text-[9px] text-slate-500 uppercase tracking-widest mt-0.5">Enterprise Suite</p>
+                </div>
+            </a>
+            <button id="sidebar-toggle"
+                class="mx-3 mb-3 flex items-center justify-center h-8 rounded-lg text-slate-500 hover:bg-white/5 hover:text-white transition-colors">
+                <span class="material-symbols-outlined text-lg" id="sidebar-toggle-icon">menu_open</span>
+            </button>
+            <nav class="flex-1 px-2 space-y-0.5 overflow-y-auto no-scrollbar mt-1">
+                <p
+                    class="nav-section-label text-[9px] uppercase tracking-widest text-slate-600 font-bold px-3 pt-3 pb-1">
+                    Analysis</p>
+                <a href="../main_dashboard_overview/code.html"
+                    class="nav-link flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-300 hover:bg-white/5 hover:text-white transition-colors">
+                    <span class="nav-link-active-bar"></span>
+                    <span class="material-symbols-outlined text-xl shrink-0">dashboard</span>
+                    <span class="nav-label text-sm font-medium truncate">Overview</span>
+                </a>
+                <a href="../financial_metrics_dashboard/code.html"
+                    class="nav-link flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-300 hover:bg-white/5 hover:text-white transition-colors">
+                    <span class="nav-link-active-bar"></span>
+                    <span class="material-symbols-outlined text-xl shrink-0">bar_chart</span>
+                    <span class="nav-label text-sm font-medium truncate">Financial Metrics</span>
+                </a>
+                <a href="../portfolio_analysis_dashboard/code.html"
+                    class="nav-link flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-300 hover:bg-white/5 hover:text-white transition-colors">
+                    <span class="nav-link-active-bar"></span>
+                    <span class="material-symbols-outlined text-xl shrink-0">pie_chart</span>
+                    <span class="nav-label text-sm font-medium truncate">Portfolio Analysis</span>
+                </a>
+                <a href="../risk_management_dashboard/code.html"
+                    class="nav-link flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-300 hover:bg-white/5 hover:text-white transition-colors">
+                    <span class="nav-link-active-bar"></span>
+                    <span class="material-symbols-outlined text-xl shrink-0">security</span>
+                    <div class="flex flex-1 items-center justify-between min-w-0">
+                        <span class="nav-label text-sm font-medium truncate">Risk Management</span>
+                        <span
+                            class="nav-badge text-[9px] bg-amber-900 text-amber-300 rounded-full px-1.5 py-0.5 font-bold">⚠
+                            3</span>
+                    </div>
+                </a>
+                <p
+                    class="nav-section-label text-[9px] uppercase tracking-widest text-slate-600 font-bold px-3 pt-4 pb-1">
+                    Compliance</p>
+                <a href="../compliance_dashboard/code.html"
+                    class="nav-link flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-300 hover:bg-white/5 hover:text-white transition-colors">
+                    <span class="nav-link-active-bar"></span>
+                    <span class="material-symbols-outlined text-xl shrink-0">verified_user</span>
+                    <span class="nav-label text-sm font-medium truncate">Compliance</span>
+                </a>
+                <a href="../esg_performance_&_compliance/code.html"
+                    class="nav-link active flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-300 hover:bg-white/5 hover:text-white transition-colors"
+                    data-module="esg">
+                    <span class="nav-link-active-bar"></span>
+                    <span class="material-symbols-outlined text-xl shrink-0"
+                        style="font-variation-settings:'FILL' 1">eco</span>
+                    <span class="nav-label text-sm font-medium truncate">ESG Performance</span>
+                </a>
+            </nav>
+            <div class="p-3 border-t border-border-dark">
+                <button
+                    class="w-full flex items-center justify-center gap-2 bg-white/8 hover:bg-white/15 text-white py-2.5 rounded-lg text-sm font-semibold transition-all">
+                    <span class="material-symbols-outlined text-lg shrink-0">file_download</span>
+                    <span class="sidebar-footer-text">Export Report</span>
+                </button>
+            </div>
+        </aside>
+
+        <!-- MAIN COLUMN -->
+        <div class="flex-1 flex flex-col overflow-hidden min-w-0">
+            <!-- HEADER BAR -->
+            <header class="h-16 bg-surface border-b border-border-dark flex items-center px-5 gap-4 z-30 shrink-0">
+                <div class="relative shrink-0">
+                    <button
+                        class="flex items-center gap-2 bg-white/5 hover:bg-white/10 border border-border-dark rounded-lg px-3 py-1.5 text-sm font-semibold"
+                        onclick="toggleDropdown('fund-menu')">
+                        <span class="size-2 rounded-full bg-accent-baseline inline-block"></span>
+                        <span id="fund-label">FIBRA MX — Alpha</span>
+                        <span class="material-symbols-outlined text-base text-slate-400">expand_more</span>
+                    </button>
+                    <div id="fund-menu"
+                        class="dropdown-menu absolute left-0 top-full mt-1 w-56 bg-surface border border-border-dark rounded-xl shadow-2xl z-50 py-1">
+                        <button onclick="setFund('FIBRA MX — Alpha')"
+                            class="w-full text-left px-4 py-2 text-sm hover:bg-white/5">FIBRA MX — Alpha</button>
+                        <button onclick="setFund('FIBRA Inn — Beta')"
+                            class="w-full text-left px-4 py-2 text-sm hover:bg-white/5">FIBRA Inn — Beta</button>
+                    </div>
+                </div>
+                <div class="flex flex-1 items-center justify-center gap-3">
+                    <div
+                        class="flex bg-white/5 rounded-lg p-0.5 border border-border-dark text-xs font-semibold gap-0.5">
+                        <button id="btn-baseline" class="scenario-btn px-3 py-1.5 rounded-md bg-white/10 text-white"
+                            onclick="setScenario('baseline')">Baseline</button>
+                        <button id="btn-stressed"
+                            class="scenario-btn px-3 py-1.5 rounded-md text-slate-400 hover:text-white"
+                            onclick="setScenario('stressed')">Stressed</button>
+                        <button id="btn-accel"
+                            class="scenario-btn px-3 py-1.5 rounded-md text-slate-400 hover:text-white"
+                            onclick="setScenario('accel')">Accelerated</button>
+                    </div>
+                    <span id="scenario-badge"
+                        class="sp border text-xs font-bold px-2.5 py-1 rounded-full">Baseline</span>
+                    <div class="relative">
+                        <button
+                            class="flex items-center gap-1.5 bg-white/5 hover:bg-white/10 border border-border-dark rounded-lg px-3 py-1.5 text-sm font-medium"
+                            onclick="toggleDropdown('quarter-menu')">
+                            <span class="material-symbols-outlined text-base text-slate-400">calendar_month</span>
+                            <span id="quarter-label">Q1 2026</span>
+                            <span class="material-symbols-outlined text-base text-slate-400">expand_more</span>
+                        </button>
+                        <div id="quarter-menu"
+                            class="dropdown-menu absolute left-0 top-full mt-1 w-36 bg-surface border border-border-dark rounded-xl shadow-2xl z-50 py-1">
+                            <button onclick="setQuarter('Q4 2025')"
+                                class="w-full text-left px-4 py-2 text-sm hover:bg-white/5">Q4 2025</button>
+                            <button onclick="setQuarter('Q1 2026')"
+                                class="w-full text-left px-4 py-2 text-sm hover:bg-white/5">Q1 2026</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="flex items-center gap-3 shrink-0">
+                    <button id="run-btn"
+                        class="run-pulse flex items-center gap-2 bg-accent-baseline hover:bg-blue-500 text-white text-sm font-bold px-4 py-2 rounded-lg"
+                        onclick="runParadox()">
+                        <span class="material-symbols-outlined text-lg" id="run-icon">play_circle</span>
+                        <span id="run-label">Run PARADOX</span>
+                    </button>
+                    <button class="relative p-2 text-slate-400 hover:bg-white/5 rounded-full">
+                        <span class="material-symbols-outlined">notifications</span>
+                        <span
+                            class="absolute top-1.5 right-1.5 size-2 bg-rose-500 rounded-full border-2 border-surface"></span>
+                    </button>
+                    <div class="relative">
+                        <button class="flex items-center gap-2 hover:bg-white/5 rounded-lg px-2 py-1.5"
+                            onclick="toggleDropdown('user-menu')">
+                            <div class="size-8 rounded-full bg-white/10 overflow-hidden border-2 border-border-dark">
+                                <img alt="User" class="w-full h-full object-cover"
+                                    src="https://lh3.googleusercontent.com/aida-public/AB6AXuCHfA6czbjMExMLlK6J9T5x6jeiMSnjjlmg0prxqPiY3qf-629Hbkr0qpFEuxlmyzC7KJHTcQVIUfJSrOfhPln-k8YiYSOosmPOol81WlCr_wiQqFaK3XoJiTkpb0GRancTAg4nf07eCflEBAFzeUAQ82_kxvihVos13jqv-f7dKWMgZmtAAVnu_I7N4juI5bQCpjMZ-Wi2zWVq6DxuaMyUbPDDXM6pYK4lUaAWxyXkl1g1QaRGCxNlvWDFBwnitbKSUHp0k5G1hew" />
+                            </div>
+                            <span class="text-xs font-semibold hidden sm:block">Admin User</span>
+                            <span class="material-symbols-outlined text-sm text-slate-400">expand_more</span>
+                        </button>
+                        <div id="user-menu"
+                            class="dropdown-menu absolute right-0 top-full mt-1 w-48 bg-surface border border-border-dark rounded-xl shadow-2xl z-50 py-1">
+                            <button class="w-full text-left px-4 py-2 text-sm hover:bg-white/5 flex items-center gap-2">
+                                <span class="material-symbols-outlined text-base">logout</span>Sign Out
+                            </button>
+                        </div>
+                    </div>
+                    <button class="p-2 text-slate-400 hover:bg-white/5 rounded-full" onclick="toggleContextPanel()">
+                        <span class="material-symbols-outlined">dock_to_right</span>
+                    </button>
+                </div>
+            </header>
+
+            <!-- CONTENT AREA -->
+            <main class="flex-1 overflow-y-auto no-scrollbar p-6 space-y-5">
+                <!-- Breadcrumb -->
+                <div class="flex items-center gap-1.5 text-xs text-slate-500">
+                    <a href="../generated_screen_2/code.html" class="hover:text-white transition-colors">Launchpad</a>
+                    <span class="material-symbols-outlined text-sm">chevron_right</span>
+                    <span class="text-slate-200 font-semibold">ESG Performance & Compliance</span>
+                </div>
+                <!-- Page header -->
+                <div class="flex items-start justify-between gap-4">
+                    <div>
+                        <h1 class="text-2xl font-bold tracking-tight">ESG Performance & Compliance</h1>
+                        <p class="text-sm text-slate-400 mt-1">Environmental, Social & Governance scores, facility
+                            compliance heatmap, and MRV completeness.</p>
+                    </div>
+                    <button
+                        class="flex items-center gap-2 bg-white/5 hover:bg-white/10 border border-border-dark rounded-lg px-4 py-2 text-sm font-semibold shrink-0 transition-colors">
+                        <span class="material-symbols-outlined text-base">download</span>ESG Report
+                    </button>
+                </div>
+
+                <!-- ESG Category Scorecards -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <!-- Environmental -->
+                    <div class="bg-surface border border-border-dark p-5 rounded-2xl relative overflow-hidden group">
+                        <div
+                            class="absolute top-0 right-0 w-24 h-24 bg-emerald-500/5 rounded-bl-full -mr-8 -mt-8 transition-transform group-hover:scale-110">
+                        </div>
+                        <div class="flex justify-between items-start mb-4">
+                            <div>
+                                <p class="text-slate-500 text-xs font-bold uppercase tracking-wider mb-1">Environmental
+                                </p>
+                                <h3 class="text-3xl font-black">82<span
+                                        class="text-sm font-medium text-slate-500">/100</span></h3>
+                            </div>
+                            <span
+                                class="px-2 py-1 bg-emerald-900/30 text-emerald-400 text-[10px] font-bold rounded-lg uppercase">Compliant</span>
+                        </div>
+                        <div class="flex items-end justify-between">
+                            <div class="text-emerald-400 flex items-center gap-1 text-sm font-medium">
+                                <span class="material-symbols-outlined text-sm">trending_up</span>+4.2% vs LW
+                            </div>
+                            <div class="h-8 w-24 bg-white/5 rounded flex items-end gap-0.5 p-1">
+                                <div class="w-full rounded-sm"
+                                    style="height:60%;background:var(--scenario-color);opacity:.4"></div>
+                                <div class="w-full rounded-sm"
+                                    style="height:45%;background:var(--scenario-color);opacity:.4"></div>
+                                <div class="w-full rounded-sm"
+                                    style="height:75%;background:var(--scenario-color);opacity:.4"></div>
+                                <div class="w-full rounded-sm" style="height:90%;background:var(--scenario-color)">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Social -->
+                    <div class="bg-surface border border-border-dark p-5 rounded-2xl relative overflow-hidden group">
+                        <div class="flex justify-between items-start mb-4">
+                            <div>
+                                <p class="text-slate-500 text-xs font-bold uppercase tracking-wider mb-1">Social</p>
+                                <h3 class="text-3xl font-black">74<span
+                                        class="text-sm font-medium text-slate-500">/100</span></h3>
+                            </div>
+                            <span
+                                class="px-2 py-1 bg-amber-900/20 text-amber-400 text-[10px] font-bold rounded-lg uppercase">At
+                                Risk</span>
+                        </div>
+                        <div class="flex items-end justify-between">
+                            <div class="text-amber-400 flex items-center gap-1 text-sm font-medium">
+                                <span class="material-symbols-outlined text-sm">trending_down</span>-1.5% vs LW
+                            </div>
+                            <div class="h-8 w-24 bg-white/5 rounded flex items-end gap-0.5 p-1">
+                                <div class="w-full rounded-sm bg-amber-500/40" style="height:80%"></div>
+                                <div class="w-full rounded-sm bg-amber-500/40" style="height:70%"></div>
+                                <div class="w-full rounded-sm bg-amber-500/40" style="height:50%"></div>
+                                <div class="w-full rounded-sm bg-amber-500" style="height:40%"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Governance -->
+                    <div class="bg-surface border border-border-dark p-5 rounded-2xl relative overflow-hidden group">
+                        <div class="flex justify-between items-start mb-4">
+                            <div>
+                                <p class="text-slate-500 text-xs font-bold uppercase tracking-wider mb-1">Governance</p>
+                                <h3 class="text-3xl font-black">89<span
+                                        class="text-sm font-medium text-slate-500">/100</span></h3>
+                            </div>
+                            <span
+                                class="px-2 py-1 bg-emerald-900/30 text-emerald-400 text-[10px] font-bold rounded-lg uppercase">Optimal</span>
+                        </div>
+                        <div class="flex items-end justify-between">
+                            <div class="text-emerald-400 flex items-center gap-1 text-sm font-medium">
+                                <span class="material-symbols-outlined text-sm">trending_up</span>+0.8% vs LW
+                            </div>
+                            <div class="h-8 w-24 bg-white/5 rounded flex items-end gap-0.5 p-1">
+                                <div class="w-full rounded-sm"
+                                    style="height:60%;background:var(--scenario-color);opacity:.4"></div>
+                                <div class="w-full rounded-sm"
+                                    style="height:65%;background:var(--scenario-color);opacity:.4"></div>
+                                <div class="w-full rounded-sm"
+                                    style="height:85%;background:var(--scenario-color);opacity:.4"></div>
+                                <div class="w-full rounded-sm" style="height:95%;background:var(--scenario-color)">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Compliance Heatmap & Governance Radar -->
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+                    <!-- Heatmap Table -->
+                    <div class="lg:col-span-2 bg-surface border border-border-dark rounded-2xl overflow-hidden">
+                        <div class="p-5 border-b border-border-dark flex justify-between items-center">
+                            <h2 class="font-bold">Facility Compliance Heatmap</h2>
+                            <div class="flex gap-2">
+                                <button class="text-xs font-semibold px-3 py-1 bg-white/10 rounded-lg">By
+                                    Region</button>
+                                <button
+                                    class="text-xs font-semibold px-3 py-1 text-slate-400 hover:bg-white/5 rounded-lg transition-colors">By
+                                    Metric</button>
+                            </div>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left text-sm">
+                                <thead class="bg-white/3 text-slate-500 font-medium border-b border-border-dark">
+                                    <tr>
+                                        <th class="px-5 py-3.5 text-[10px] font-bold uppercase tracking-wider">Facility
+                                            ID</th>
+                                        <th class="px-5 py-3.5 text-[10px] font-bold uppercase tracking-wider">Energy
+                                            (kWh/m2)</th>
+                                        <th class="px-5 py-3.5 text-[10px] font-bold uppercase tracking-wider">Water
+                                            Int.</th>
+                                        <th class="px-5 py-3.5 text-[10px] font-bold uppercase tracking-wider">Carbon
+                                            (tCO2e)</th>
+                                        <th class="px-5 py-3.5 text-[10px] font-bold uppercase tracking-wider">
+                                            Certifications</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-border-dark">
+                                    <tr class="hover:bg-white/3">
+                                        <td class="px-5 py-3.5 font-bold">FR-LYON-01</td>
+                                        <td class="px-5 py-3.5 heatmap-cell-high">114.2</td>
+                                        <td class="px-5 py-3.5 heatmap-cell-high">0.82</td>
+                                        <td class="px-5 py-3.5 heatmap-cell-mid">1,240</td>
+                                        <td class="px-5 py-3.5"><span
+                                                class="px-2 py-0.5 bg-white/10 rounded text-[10px] font-bold">ISO
+                                                14001</span></td>
+                                    </tr>
+                                    <tr class="hover:bg-white/3">
+                                        <td class="px-5 py-3.5 font-bold">DE-BER-04</td>
+                                        <td class="px-5 py-3.5 heatmap-cell-mid">148.5</td>
+                                        <td class="px-5 py-3.5 heatmap-cell-low">2.41</td>
+                                        <td class="px-5 py-3.5 heatmap-cell-low">4,810</td>
+                                        <td class="px-5 py-3.5"><span class="px-2 py-0.5 rounded text-[10px] font-bold"
+                                                style="background:var(--scenario-bg);color:var(--scenario-color)">LEED
+                                                GOLD</span></td>
+                                    </tr>
+                                    <tr class="hover:bg-white/3">
+                                        <td class="px-5 py-3.5 font-bold">US-TX-99</td>
+                                        <td class="px-5 py-3.5 heatmap-cell-low">210.9</td>
+                                        <td class="px-5 py-3.5 heatmap-cell-mid">1.15</td>
+                                        <td class="px-5 py-3.5 heatmap-cell-mid">3,120</td>
+                                        <td class="px-5 py-3.5 text-slate-500 italic">None</td>
+                                    </tr>
+                                    <tr class="hover:bg-white/3">
+                                        <td class="px-5 py-3.5 font-bold">SG-CN-02</td>
+                                        <td class="px-5 py-3.5 heatmap-cell-high">98.4</td>
+                                        <td class="px-5 py-3.5 heatmap-cell-high">0.44</td>
+                                        <td class="px-5 py-3.5 heatmap-cell-high">890</td>
+                                        <td class="px-5 py-3.5"><span
+                                                class="px-2 py-0.5 bg-white/10 rounded text-[10px] font-bold">BREEAM</span>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Governance Radar -->
+                    <div class="bg-surface border border-border-dark p-5 rounded-2xl flex flex-col">
+                        <div class="mb-5">
+                            <h2 class="font-bold mb-1">Governance Radar</h2>
+                            <p class="text-xs text-slate-500">Benchmark comparison vs. industry average</p>
+                        </div>
+                        <div class="flex-1 flex items-center justify-center relative">
+                            <svg class="w-full max-w-[240px]" viewBox="0 0 200 200">
+                                <circle class="stroke-white/5" cx="100" cy="100" fill="none" r="80" stroke-width="1">
+                                </circle>
+                                <circle class="stroke-white/5" cx="100" cy="100" fill="none" r="60" stroke-width="1">
+                                </circle>
+                                <circle class="stroke-white/5" cx="100" cy="100" fill="none" r="40" stroke-width="1">
+                                </circle>
+                                <line class="stroke-white/5" x1="100" x2="100" y1="20" y2="180"></line>
+                                <line class="stroke-white/5" x1="20" x2="180" y1="100" y2="100"></line>
+                                <polygon fill="var(--scenario-bg)" points="100,30 160,80 140,150 60,150 40,80"
+                                    stroke="var(--scenario-color)" stroke-width="2"></polygon>
+                                <polygon fill="none" points="100,50 140,100 120,130 80,130 60,100" stroke="#64748b"
+                                    stroke-dasharray="2,2" stroke-width="1"></polygon>
+                            </svg>
+                            <span class="absolute top-0 text-[10px] font-bold uppercase text-slate-400">Ethics</span>
+                            <span
+                                class="absolute right-0 top-1/2 text-[10px] font-bold uppercase text-slate-400 translate-x-4">Board</span>
+                            <span class="absolute bottom-0 text-[10px] font-bold uppercase text-slate-400">Audit</span>
+                            <span
+                                class="absolute left-0 top-1/2 text-[10px] font-bold uppercase text-slate-400 -translate-x-4">Pay</span>
+                        </div>
+                        <div class="mt-5 flex justify-center gap-4 text-[10px] font-bold uppercase tracking-widest">
+                            <div class="flex items-center gap-2"><span class="size-2 rounded-full"
+                                    style="background:var(--scenario-color)"></span>PARADOX</div>
+                            <div class="flex items-center gap-2"><span
+                                    class="size-2 rounded-full border border-slate-400"></span>Benchmark</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- MRV Completeness -->
+                <div class="bg-surface border border-border-dark rounded-2xl p-5">
+                    <div class="flex items-center justify-between mb-5">
+                        <div>
+                            <h2 class="font-bold">MRV Completeness</h2>
+                            <p class="text-xs text-slate-500 mt-0.5">Monitoring, Reporting & Verification</p>
+                        </div>
+                        <span class="text-2xl font-black" style="color:var(--scenario-color)">88%</span>
+                    </div>
+                    <div class="w-full bg-white/5 h-2 rounded-full overflow-hidden mb-5">
+                        <div class="h-full rounded-full w-[88%]" style="background:var(--scenario-color)"></div>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div class="flex items-start gap-3">
+                            <div
+                                class="size-8 rounded-lg bg-emerald-900/30 text-emerald-400 flex items-center justify-center shrink-0">
+                                <span class="material-symbols-outlined text-lg">electric_bolt</span>
+                            </div>
+                            <div class="flex-1">
+                                <div class="flex justify-between text-xs font-bold mb-1"><span
+                                        class="text-slate-300">Utility Records</span><span
+                                        class="text-emerald-400">100%</span></div>
+                                <div class="w-full bg-white/5 h-1.5 rounded-full">
+                                    <div class="bg-emerald-500 h-full rounded-full w-full"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="flex items-start gap-3">
+                            <div
+                                class="size-8 rounded-lg bg-emerald-900/30 text-emerald-400 flex items-center justify-center shrink-0">
+                                <span class="material-symbols-outlined text-lg">badge</span>
+                            </div>
+                            <div class="flex-1">
+                                <div class="flex justify-between text-xs font-bold mb-1"><span class="text-slate-300">HR
+                                        & Payroll</span><span class="text-emerald-400">94%</span></div>
+                                <div class="w-full bg-white/5 h-1.5 rounded-full">
+                                    <div class="bg-emerald-500 h-full rounded-full w-[94%]"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="flex items-start gap-3">
+                            <div
+                                class="size-8 rounded-lg bg-amber-900/20 text-amber-400 flex items-center justify-center shrink-0">
+                                <span class="material-symbols-outlined text-lg">local_shipping</span>
+                            </div>
+                            <div class="flex-1">
+                                <div class="flex justify-between text-xs font-bold mb-1"><span
+                                        class="text-slate-300">Supply Chain Surveys</span><span
+                                        class="text-amber-400">62%</span></div>
+                                <div class="w-full bg-white/5 h-1.5 rounded-full">
+                                    <div class="bg-amber-500 h-full rounded-full w-[62%]"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Audit Alert -->
+                    <div class="mt-5 p-4 bg-amber-900/10 border border-amber-800/30 rounded-xl flex items-start gap-3">
+                        <span class="material-symbols-outlined text-amber-400 shrink-0">warning</span>
+                        <div>
+                            <p class="font-bold text-sm text-amber-300">Audit Alert</p>
+                            <p class="text-xs text-slate-400 leading-relaxed mt-0.5">Supply chain verification for Q3 is
+                                incomplete. This may affect your Tier 1 ESG certification status.</p>
+                        </div>
+                        <button
+                            class="ml-auto shrink-0 px-3 py-1.5 bg-amber-900/30 text-amber-400 text-xs font-bold rounded-lg hover:bg-amber-900/50 transition-colors">Request
+                            Data</button>
+                    </div>
+                </div>
+            </main>
+        </div>
+
+        <!-- RIGHT CONTEXT PANEL -->
+        <aside id="context-panel" class="bg-surface border-l border-border-dark flex flex-col z-20 overflow-hidden">
+            <div class="panel-inner flex flex-col h-full">
+                <div class="flex items-center justify-between px-5 py-4 border-b border-border-dark shrink-0">
+                    <div>
+                        <p class="text-sm font-bold">Run Context</p>
+                        <p class="text-[10px] text-slate-500 mt-0.5">PARADOX Engine</p>
+                    </div>
+                    <button onclick="toggleContextPanel()"
+                        class="p-1.5 text-slate-400 hover:text-white hover:bg-white/5 rounded-lg">
+                        <span class="material-symbols-outlined text-lg">close</span>
+                    </button>
+                </div>
+                <div class="flex-1 overflow-y-auto no-scrollbar p-5">
+                    <div class="bg-white/3 rounded-xl border border-border-dark divide-y divide-border-dark text-xs">
+                        <div class="flex justify-between px-4 py-2.5"><span class="text-slate-500">Scenario</span><span
+                                id="panel-scenario"
+                                class="font-semibold sp border rounded-full px-2 py-0.5 text-[10px]">Baseline</span>
+                        </div>
+                        <div class="flex justify-between px-4 py-2.5"><span class="text-slate-500">Quarter</span><span
+                                id="panel-quarter" class="text-slate-300">Q1 2026</span></div>
+                        <div class="flex justify-between px-4 py-2.5"><span class="text-slate-500">Status</span><span
+                                class="text-emerald-400 font-semibold flex items-center gap-1"><span
+                                    class="size-1.5 rounded-full bg-emerald-400 inline-block"></span>Complete</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </aside>
+    </div>
+
+    <div id="dropdown-overlay" class="fixed inset-0 z-40 hidden" onclick="closeAllDropdowns()"></div>
+
+    <script>
+        const scenarios = {
+            baseline: { label: 'Baseline', cls: 'scenario-baseline', btn: 'btn-baseline', color: '#3b82f6' },
+            stressed: { label: 'Stressed', cls: 'scenario-stressed', btn: 'btn-stressed', color: '#f59e0b' },
+            accel: { label: 'Accelerated', cls: 'scenario-accel', btn: 'btn-accel', color: '#10b981' },
+        };
+        function setScenario(key) {
+            const s = scenarios[key]; if (!s) return;
+            document.getElementById('app-body').className = document.getElementById('app-body').className.replace(/scenario-\w+/, s.cls);
+            document.getElementById('scenario-badge').textContent = s.label;
+            document.getElementById('panel-scenario').textContent = s.label;
+            document.querySelectorAll('.scenario-btn').forEach(b => { b.classList.remove('bg-white/10', 'text-white'); b.classList.add('text-slate-400'); });
+            const ab = document.getElementById(s.btn); ab.classList.add('bg-white/10', 'text-white'); ab.classList.remove('text-slate-400');
+            document.getElementById('run-btn').style.backgroundColor = s.color;
+            closeAllDropdowns();
+        }
+        function setFund(n) { document.getElementById('fund-label').textContent = n; closeAllDropdowns(); }
+        function setQuarter(q) { document.getElementById('quarter-label').textContent = q; document.getElementById('panel-quarter').textContent = q; closeAllDropdowns(); }
+        function runParadox() {
+            const btn = document.getElementById('run-btn'), icon = document.getElementById('run-icon'), lbl = document.getElementById('run-label');
+            btn.disabled = true; icon.classList.add('spin'); lbl.textContent = 'Running…'; btn.classList.remove('run-pulse');
+            setTimeout(() => { icon.classList.remove('spin'); icon.textContent = 'check_circle'; lbl.textContent = 'Complete'; setTimeout(() => { icon.textContent = 'play_circle'; lbl.textContent = 'Run PARADOX'; btn.disabled = false; btn.classList.add('run-pulse'); }, 2500); }, 3000);
+        }
+        document.getElementById('sidebar-toggle').addEventListener('click', () => {
+            const s = document.getElementById('sidebar'); s.classList.toggle('collapsed');
+            document.getElementById('sidebar-toggle-icon').textContent = s.classList.contains('collapsed') ? 'menu' : 'menu_open';
+        });
+        function toggleContextPanel() { document.getElementById('context-panel').classList.toggle('open'); }
+        function toggleDropdown(id) {
+            const m = document.getElementById(id), ov = document.getElementById('dropdown-overlay'), op = m.classList.contains('open');
+            closeAllDropdowns(); if (!op) { m.classList.add('open'); ov.classList.remove('hidden'); }
+        }
+        function closeAllDropdowns() { document.querySelectorAll('.dropdown-menu').forEach(m => m.classList.remove('open')); document.getElementById('dropdown-overlay').classList.add('hidden'); }
+    </script>
+</body>
+
+</html>

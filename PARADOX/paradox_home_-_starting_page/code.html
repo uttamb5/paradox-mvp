@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>PARADOX - Main Dashboard</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#0f172a",
+                        "accent": "#ec5b13",
+                        "background-light": "#f8f6f6",
+                        "background-dark": "#020617",
+                    },
+                    fontFamily: {
+                        "display": ["Public Sans"]
+                    },
+                    borderRadius: { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" },
+                },
+            },
+        }
+    </script>
+<style>
+        body { font-family: 'Public Sans', sans-serif; }
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .active-nav {
+            @apply bg-primary text-white;
+        }
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            @apply bg-slate-300 dark:bg-slate-700 rounded-full;
+        }
+    </style>
+</head>
+<body class="bg-background-light dark:bg-background-dark text-slate-900 dark:text-slate-100 min-h-screen flex overflow-hidden">
+<!-- Navigation Rail -->
+<aside class="w-20 lg:w-64 flex-shrink-0 border-r border-slate-200 dark:border-slate-800 bg-white dark:bg-background-dark flex flex-col transition-all duration-300">
+<div class="p-6 flex items-center gap-3">
+<a href="../generated_screen_2/code.html" class="flex items-center gap-3">
+<div class="size-10 rounded-xl bg-primary flex items-center justify-center text-white shrink-0">
+<span class="material-symbols-outlined">analytics</span>
+</div>
+<div class="hidden lg:block overflow-hidden">
+<h1 class="font-bold text-lg leading-none tracking-tight">PARADOX</h1>
+<p class="text-xs text-slate-500 dark:text-slate-400">REIT Management</p>
+</div>
+</a>
+</div>
+<nav class="flex-1 px-3 space-y-2 mt-4">
+<a class="flex items-center gap-3 px-3 py-3 rounded-xl text-white transition-colors group bg-slate-900 bg-slate-900 text-white" href="../main_dashboard_overview/code.html">
+<span class="material-symbols-outlined">dashboard</span>
+<span class="hidden lg:block font-medium">Overview</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-3 rounded-xl text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors" href="../financial_metrics_dashboard/code.html"><span class="material-symbols-outlined">payments</span><span class="hidden lg:block font-medium">Financial Metrics</span></a>
+<a class="flex items-center gap-3 px-3 py-3 rounded-xl text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors" href="../portfolio_analysis_dashboard/code.html"><span class="material-symbols-outlined">pie_chart</span><span class="hidden lg:block font-medium">Portfolio Analysis</span></a>
+<a class="flex items-center gap-3 px-3 py-3 rounded-xl text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors" href="../risk_management_dashboard/code.html"><span class="material-symbols-outlined">security</span><span class="hidden lg:block font-medium">Risk Management</span></a>
+<a class="flex items-center gap-3 px-3 py-3 rounded-xl text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors" href="../compliance_dashboard/code.html"><span class="material-symbols-outlined">fact_check</span><span class="hidden lg:block font-medium">Compliance</span></a></nav>
+<div class="p-4 border-t border-slate-200 dark:border-slate-800">
+<div class="flex items-center gap-3 p-2">
+<div class="size-10 rounded-full bg-slate-200 dark:bg-slate-800 flex items-center justify-center" data-alt="User profile avatar">
+<span class="material-symbols-outlined">person</span>
+</div>
+<div class="hidden lg:block">
+<p class="text-sm font-semibold">Alex Rivera</p>
+<p class="text-xs text-slate-500">Portfolio Manager</p>
+</div>
+</div>
+</div>
+</aside>
+<!-- Main Content Area -->
+<main class="flex-1 flex flex-col overflow-hidden">
+<!-- Global Header -->
+<header class="h-20 border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-background-dark px-8 flex items-center justify-between gap-4 z-10">
+<div class="flex items-center gap-6 flex-1">
+<!-- FIBRA Selector -->
+<div class="relative group">
+<button class="flex items-center gap-3 bg-slate-100 dark:bg-slate-800 px-4 py-2 rounded-xl text-sm font-semibold hover:ring-2 hover:ring-primary/50 transition-all">
+<span class="material-symbols-outlined text-primary text-xl">account_balance</span>
+                        FIBRA Selector: Core Portfolio
+                        <span class="material-symbols-outlined">expand_more</span>
+</button>
+</div>
+<!-- Scenario Toggle -->
+<div class="bg-slate-100 dark:bg-slate-800 p-1 rounded-xl flex items-center">
+<button class="px-4 py-1.5 text-xs font-bold rounded-lg bg-white dark:bg-background-dark shadow-sm text-primary">Baseline</button>
+<button class="px-4 py-1.5 text-xs font-bold text-slate-500 hover:text-slate-900 dark:hover:text-slate-100 transition-colors">Stressed</button>
+<button class="px-4 py-1.5 text-xs font-bold text-slate-500 hover:text-slate-900 dark:hover:text-slate-100 transition-colors">Accel</button>
+</div>
+<!-- Date Selector -->
+<button class="flex items-center gap-2 text-sm font-medium text-slate-600 dark:text-slate-400 bg-slate-100 dark:bg-slate-800 px-4 py-2 rounded-xl">
+<span class="material-symbols-outlined text-lg">calendar_today</span>
+                    Oct 2023
+                </button>
+</div>
+<div class="flex items-center gap-3">
+<button class="flex items-center gap-2 bg-primary hover:bg-primary/90 text-white px-6 py-2 rounded-xl font-bold transition-transform active:scale-95 shadow-lg shadow-primary/20">
+<span class="material-symbols-outlined">play_arrow</span>
+                    Run Analysis
+                </button>
+<div class="h-8 w-px bg-slate-200 dark:border-slate-800 mx-2"></div>
+<button class="size-10 flex items-center justify-center rounded-xl bg-slate-100 dark:bg-slate-800 hover:text-primary transition-colors relative">
+<span class="material-symbols-outlined">notifications</span>
+<span class="absolute top-2 right-2 size-2 bg-primary rounded-full border-2 border-white dark:border-background-dark"></span>
+</button>
+</div>
+</header>
+<!-- Scrollable Dashboard Content -->
+<div class="flex-1 overflow-y-auto p-8 custom-scrollbar">
+<!-- Top Row: Metric Tiles -->
+<div class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-5 gap-6 mb-8">
+<!-- Metric Card 1 -->
+<div class="bg-white dark:bg-slate-900/50 p-6 rounded-xl border border-slate-200 dark:border-slate-800 flex flex-col justify-between">
+<div>
+<div class="flex items-center justify-between mb-1">
+<p class="text-sm font-medium text-slate-500">FFO Yield</p>
+<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-600 text-[10px] font-bold">Stable</span>
+</div>
+<h3 class="text-3xl font-bold tracking-tight">8.4%</h3>
+</div>
+<div class="mt-4 flex items-end gap-2">
+<div class="flex-1 h-8 flex items-end gap-0.5">
+<div class="w-full bg-primary/20 h-1/2 rounded-t-sm"></div>
+<div class="w-full bg-primary/20 h-2/3 rounded-t-sm"></div>
+<div class="w-full bg-primary/20 h-1/3 rounded-t-sm"></div>
+<div class="w-full bg-primary h-3/4 rounded-t-sm"></div>
+</div>
+<span class="text-emerald-500 text-xs font-bold">+0.2%</span>
+</div>
+</div>
+<!-- Metric Card 2 -->
+<div class="bg-white dark:bg-slate-900/50 p-6 rounded-xl border border-slate-200 dark:border-slate-800">
+<div class="flex items-center justify-between mb-1">
+<p class="text-sm font-medium text-slate-500">Occupancy</p>
+<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-600 text-[10px] font-bold">Warning</span>
+</div>
+<h3 class="text-3xl font-bold tracking-tight">94.2%</h3>
+<div class="mt-4 flex items-end gap-2">
+<div class="flex-1 h-8 flex items-end gap-0.5">
+<div class="w-full bg-slate-300 dark:bg-slate-700 h-3/4 rounded-t-sm"></div>
+<div class="w-full bg-slate-300 dark:bg-slate-700 h-2/3 rounded-t-sm"></div>
+<div class="w-full bg-slate-300 dark:bg-slate-700 h-1/2 rounded-t-sm"></div>
+<div class="w-full bg-slate-500 h-1/3 rounded-t-sm"></div>
+</div>
+<span class="text-rose-500 text-xs font-bold">-0.5%</span>
+</div>
+</div>
+<!-- Metric Card 3 -->
+<div class="bg-white dark:bg-slate-900/50 p-6 rounded-xl border border-slate-200 dark:border-slate-800">
+<div class="flex items-center justify-between mb-1">
+<p class="text-sm font-medium text-slate-500">LTV Ratio</p>
+<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-600 text-[10px] font-bold">Optimal</span>
+</div>
+<h3 class="text-3xl font-bold tracking-tight">38.5%</h3>
+<div class="mt-4 flex items-end gap-2">
+<div class="flex-1 h-8 flex items-end gap-0.5">
+<div class="w-full bg-primary/20 h-1/2 rounded-t-sm"></div>
+<div class="w-full bg-primary/20 h-2/3 rounded-t-sm"></div>
+<div class="w-full bg-primary/20 h-3/4 rounded-t-sm"></div>
+<div class="w-full bg-primary h-full rounded-t-sm"></div>
+</div>
+<span class="text-emerald-500 text-xs font-bold">+1.1%</span>
+</div>
+</div>
+<!-- Metric Card 4 -->
+<div class="bg-white dark:bg-slate-900/50 p-6 rounded-xl border border-slate-200 dark:border-slate-800">
+<div class="flex items-center justify-between mb-1">
+<p class="text-sm font-medium text-slate-500">Dist. Coverage</p>
+<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-600 text-[10px] font-bold">On Track</span>
+</div>
+<h3 class="text-3xl font-bold tracking-tight">1.2x</h3>
+<div class="mt-4 flex items-end gap-2">
+<div class="flex-1 h-8 flex items-end gap-0.5">
+<div class="w-full bg-slate-300 dark:bg-slate-700 h-1/2 rounded-t-sm"></div>
+<div class="w-full bg-slate-300 dark:bg-slate-700 h-1/2 rounded-t-sm"></div>
+<div class="w-full bg-slate-300 dark:bg-slate-700 h-1/2 rounded-t-sm"></div>
+<div class="w-full bg-primary h-1/2 rounded-t-sm"></div>
+</div>
+<span class="text-rose-500 text-xs font-bold">-0.1%</span>
+</div>
+</div>
+<!-- Metric Card 5 -->
+<div class="bg-white dark:bg-slate-900/50 p-6 rounded-xl border border-slate-200 dark:border-slate-800">
+<div class="flex items-center justify-between mb-1">
+<p class="text-sm font-medium text-slate-500">Cap Rate</p>
+<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-600 text-[10px] font-bold">Rising</span>
+</div>
+<h3 class="text-3xl font-bold tracking-tight">7.1%</h3>
+<div class="mt-4 flex items-end gap-2">
+<div class="flex-1 h-8 flex items-end gap-0.5">
+<div class="w-full bg-primary/20 h-1/4 rounded-t-sm"></div>
+<div class="w-full bg-primary/20 h-1/3 rounded-t-sm"></div>
+<div class="w-full bg-primary/20 h-1/2 rounded-t-sm"></div>
+<div class="w-full bg-primary h-2/3 rounded-t-sm"></div>
+</div>
+<span class="text-emerald-500 text-xs font-bold">+0.3%</span>
+</div>
+</div>
+</div>
+<!-- Main Section: Portfolio & Rails -->
+<div class="grid grid-cols-1 xl:grid-cols-3 gap-8 mb-8">
+<!-- Portfolio Value Chart -->
+<div class="xl:col-span-2 bg-white dark:bg-slate-900/50 p-8 rounded-xl border border-slate-200 dark:border-slate-800">
+<div class="flex items-center justify-between mb-8">
+<div>
+<h2 class="text-xl font-bold">Portfolio Value &amp; Distribution Timeline</h2>
+<p class="text-sm text-slate-500">Quarterly performance and projected distribution</p>
+</div>
+<div class="flex gap-4">
+<div class="flex items-center gap-2 text-xs font-medium">
+<span class="size-2 rounded-full bg-primary"></span> Value (B)
+                            </div>
+<div class="flex items-center gap-2 text-xs font-medium">
+<span class="size-2 rounded-full bg-slate-300 dark:bg-slate-700"></span> Distribution
+                            </div>
+</div>
+</div>
+<!-- Chart Simulation -->
+<div class="relative h-64 w-full flex items-end justify-between gap-4 border-b border-slate-100 dark:border-slate-800 pb-2">
+<!-- Dual Axis Visuals -->
+<div class="flex-1 h-full flex flex-col justify-end gap-4">
+<div class="w-full bg-slate-100 dark:bg-slate-800 rounded-lg h-[40%] relative">
+<div class="absolute bottom-0 w-full bg-primary/40 h-full rounded-lg"></div>
+</div>
+</div>
+<div class="flex-1 h-full flex flex-col justify-end gap-4">
+<div class="w-full bg-slate-100 dark:bg-slate-800 rounded-lg h-[55%] relative">
+<div class="absolute bottom-0 w-full bg-primary/40 h-full rounded-lg"></div>
+</div>
+</div>
+<div class="flex-1 h-full flex flex-col justify-end gap-4">
+<div class="w-full bg-slate-100 dark:bg-slate-800 rounded-lg h-[45%] relative">
+<div class="absolute bottom-0 w-full bg-primary/40 h-full rounded-lg"></div>
+</div>
+</div>
+<div class="flex-1 h-full flex flex-col justify-end gap-4">
+<div class="w-full bg-slate-100 dark:bg-slate-800 rounded-lg h-[75%] relative">
+<div class="absolute bottom-0 w-full bg-primary h-full rounded-lg"></div>
+</div>
+</div>
+<div class="flex-1 h-full flex flex-col justify-end gap-4">
+<div class="w-full bg-slate-100 dark:bg-slate-800 rounded-lg h-[65%] relative">
+<div class="absolute bottom-0 w-full bg-primary/60 h-full rounded-lg"></div>
+</div>
+</div>
+<div class="flex-1 h-full flex flex-col justify-end gap-4">
+<div class="w-full bg-slate-100 dark:bg-slate-800 rounded-lg h-[80%] relative">
+<div class="absolute bottom-0 w-full bg-primary/60 h-full rounded-lg"></div>
+</div>
+</div>
+<!-- Trend Line (Primary Color) -->
+<svg class="absolute inset-0 w-full h-full pointer-events-none" preserveaspectratio="none">
+<path d="M 0 180 Q 150 140 300 160 T 600 80 T 900 60" fill="none" stroke="#ec5b13" stroke-width="3"></path>
+</svg>
+</div>
+<div class="flex justify-between mt-4 text-[10px] font-bold text-slate-400 uppercase tracking-widest px-4">
+<span>Q1 23</span>
+<span>Q2 23</span>
+<span>Q3 23</span>
+<span>Q4 23</span>
+<span>Q1 24 (P)</span>
+<span>Q2 24 (P)</span>
+</div>
+</div>
+<!-- Regulatory Hard Rails -->
+<div class="flex flex-col gap-6">
+<h2 class="text-lg font-bold">Regulatory Hard Rails</h2>
+<!-- Rail Card: Distribution -->
+<div class="bg-white dark:bg-slate-900/50 p-5 rounded-xl border border-slate-200 dark:border-slate-800">
+<div class="flex items-center gap-4">
+<div class="relative size-14 shrink-0">
+<svg class="size-full" viewbox="0 0 36 36">
+<circle class="stroke-slate-200 dark:stroke-slate-800" cx="18" cy="18" fill="none" r="16" stroke-width="3"></circle>
+<circle class="stroke-emerald-500" cx="18" cy="18" fill="none" r="16" stroke-dasharray="100" stroke-dashoffset="5" stroke-linecap="round" stroke-width="3"></circle>
+</svg>
+<div class="absolute inset-0 flex items-center justify-center text-[10px] font-bold">95%</div>
+</div>
+<div>
+<h4 class="font-bold text-sm">Distribution Limit</h4>
+<p class="text-xs text-slate-500">Min 95% net income required</p>
+<p class="text-xs font-bold text-emerald-500 mt-1">Compliant</p>
+</div>
+</div>
+</div>
+<!-- Rail Card: Leverage -->
+<div class="bg-white dark:bg-slate-900/50 p-5 rounded-xl border border-slate-200 dark:border-slate-800">
+<div class="flex items-center gap-4">
+<div class="relative size-14 shrink-0">
+<svg class="size-full" viewbox="0 0 36 36">
+<circle class="stroke-slate-200 dark:stroke-slate-800" cx="18" cy="18" fill="none" r="16" stroke-width="3"></circle>
+<circle class="stroke-primary" cx="18" cy="18" fill="none" r="16" stroke-dasharray="100" stroke-dashoffset="62" stroke-linecap="round" stroke-width="3"></circle>
+</svg>
+<div class="absolute inset-0 flex items-center justify-center text-[10px] font-bold">38%</div>
+</div>
+<div>
+<h4 class="font-bold text-sm">Leverage Ceiling</h4>
+<p class="text-xs text-slate-500">Max 50% debt-to-equity</p>
+<p class="text-xs font-bold text-primary mt-1">Near Threshold</p>
+</div>
+</div>
+</div>
+<!-- Rail Card: Governance -->
+<div class="bg-white dark:bg-slate-900/50 p-5 rounded-xl border border-slate-200 dark:border-slate-800">
+<div class="flex items-center gap-4">
+<div class="size-14 bg-emerald-100 dark:bg-emerald-900/30 rounded-full flex items-center justify-center text-emerald-600">
+<span class="material-symbols-outlined text-3xl">verified_user</span>
+</div>
+<div>
+<h4 class="font-bold text-sm">Governance Compliance</h4>
+<p class="text-xs text-slate-500">Independent Board Ratio</p>
+<p class="text-xs font-bold text-emerald-500 mt-1">100% Satisfied</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- ESG Dashboard Row -->
+<div class="grid grid-cols-1 md:grid-cols-3 gap-8 mb-8">
+<div class="bg-white dark:bg-slate-900/50 p-6 rounded-xl border border-slate-200 dark:border-slate-800 overflow-hidden relative">
+<div class="flex items-center gap-3 mb-4">
+<span class="material-symbols-outlined text-emerald-500">eco</span>
+<h3 class="font-bold">Environmental</h3>
+</div>
+<div class="flex items-end justify-between">
+<div>
+<p class="text-2xl font-bold">A-</p>
+<p class="text-xs text-slate-500">Carbon Footprint Index</p>
+</div>
+<div class="w-24 h-12 bg-emerald-100/50 dark:bg-emerald-900/20 rounded-lg flex items-center justify-center">
+<span class="text-emerald-600 font-bold text-sm">+4.2% YoY</span>
+</div>
+</div>
+</div>
+<div class="bg-white dark:bg-slate-900/50 p-6 rounded-xl border border-slate-200 dark:border-slate-800">
+<div class="flex items-center gap-3 mb-4">
+<span class="material-symbols-outlined text-primary">diversity_3</span>
+<h3 class="font-bold">Social</h3>
+</div>
+<div class="flex items-end justify-between">
+<div>
+<p class="text-2xl font-bold">88/100</p>
+<p class="text-xs text-slate-500">Community Impact Score</p>
+</div>
+<div class="w-24 h-12 bg-slate-100 dark:bg-slate-800 rounded-lg flex items-center justify-center">
+<span class="text-slate-500 font-bold text-sm">Target 90</span>
+</div>
+</div>
+</div>
+<div class="bg-white dark:bg-slate-900/50 p-6 rounded-xl border border-slate-200 dark:border-slate-800">
+<div class="flex items-center gap-3 mb-4">
+<span class="material-symbols-outlined text-blue-500">gavel</span>
+<h3 class="font-bold">Governance</h3>
+</div>
+<div class="flex items-end justify-between">
+<div>
+<p class="text-2xl font-bold">Platinum</p>
+<p class="text-xs text-slate-500">Compliance Tier</p>
+</div>
+<span class="material-symbols-outlined text-blue-500 text-3xl opacity-50">military_tech</span>
+</div>
+</div>
+</div>
+<!-- Bottom Section: Heatmap & Alerts -->
+<div class="grid grid-cols-1 xl:grid-cols-3 gap-8">
+<!-- Asset Performance Heatmap -->
+<div class="xl:col-span-2 bg-white dark:bg-slate-900/50 p-8 rounded-xl border border-slate-200 dark:border-slate-800">
+<div class="flex items-center justify-between mb-6">
+<h2 class="text-xl font-bold">Asset Performance Heatmap</h2>
+<div class="flex items-center gap-2">
+<span class="text-[10px] uppercase font-bold text-slate-400">Low Perform</span>
+<div class="flex h-3 w-32 rounded-full overflow-hidden">
+<div class="bg-rose-500 w-1/4"></div>
+<div class="bg-amber-500 w-1/4"></div>
+<div class="bg-emerald-400 w-1/4"></div>
+<div class="bg-emerald-600 w-1/4"></div>
+</div>
+<span class="text-[10px] uppercase font-bold text-slate-400">High Perform</span>
+</div>
+</div>
+<div class="grid grid-cols-4 sm:grid-cols-8 gap-2">
+<!-- Heatmap Blocks -->
+<div class="aspect-square bg-emerald-600 rounded-lg group relative cursor-help">
+<div class="absolute inset-0 flex items-center justify-center text-[10px] font-bold text-white/50">L-01</div>
+</div>
+<div class="aspect-square bg-emerald-500 rounded-lg group relative"></div>
+<div class="aspect-square bg-emerald-400 rounded-lg group relative"></div>
+<div class="aspect-square bg-rose-500 rounded-lg group relative"></div>
+<div class="aspect-square bg-emerald-600 rounded-lg group relative"></div>
+<div class="aspect-square bg-emerald-600 rounded-lg group relative"></div>
+<div class="aspect-square bg-amber-500 rounded-lg group relative"></div>
+<div class="aspect-square bg-emerald-600 rounded-lg group relative"></div>
+<div class="aspect-square bg-emerald-500 rounded-lg group relative"></div>
+<div class="aspect-square bg-rose-600 rounded-lg group relative"></div>
+<div class="aspect-square bg-emerald-600 rounded-lg group relative"></div>
+<div class="aspect-square bg-emerald-400 rounded-lg group relative"></div>
+<div class="aspect-square bg-emerald-500 rounded-lg group relative"></div>
+<div class="aspect-square bg-emerald-600 rounded-lg group relative"></div>
+<div class="aspect-square bg-emerald-600 rounded-lg group relative"></div>
+<div class="aspect-square bg-amber-400 rounded-lg group relative"></div>
+<div class="aspect-square bg-emerald-600 rounded-lg group relative"></div>
+<div class="aspect-square bg-emerald-500 rounded-lg group relative"></div>
+<div class="aspect-square bg-emerald-600 rounded-lg group relative"></div>
+<div class="aspect-square bg-emerald-600 rounded-lg group relative"></div>
+<div class="aspect-square bg-rose-400 rounded-lg group relative"></div>
+<div class="aspect-square bg-emerald-500 rounded-lg group relative"></div>
+<div class="aspect-square bg-emerald-600 rounded-lg group relative"></div>
+<div class="aspect-square bg-emerald-600 rounded-lg group relative"></div>
+</div>
+</div>
+<!-- Alerts Feed -->
+<div class="bg-white dark:bg-slate-900/50 p-8 rounded-xl border border-slate-200 dark:border-slate-800 flex flex-col h-full">
+<div class="flex items-center justify-between mb-6">
+<h2 class="text-xl font-bold">Alerts Feed</h2>
+<button class="text-primary text-sm font-bold hover:underline">Clear all</button>
+</div>
+<div class="flex-1 space-y-4 overflow-y-auto pr-2 custom-scrollbar">
+<!-- Critical Alert -->
+<div class="p-4 rounded-xl border-l-4 border-rose-500 bg-rose-50 dark:bg-rose-900/10">
+<div class="flex items-start justify-between">
+<p class="text-sm font-bold text-rose-700 dark:text-rose-400 uppercase tracking-tight">Critical Risk</p>
+<span class="text-[10px] text-rose-400">2m ago</span>
+</div>
+<p class="text-xs mt-1 text-slate-600 dark:text-slate-400">Property L-04 occupancy dropped below 80% threshold.</p>
+</div>
+<!-- Primary Warning -->
+<div class="p-4 rounded-xl border-l-4 border-primary bg-primary/5 dark:bg-primary/10">
+<div class="flex items-start justify-between">
+<p class="text-sm font-bold text-primary uppercase tracking-tight">Strategy Update</p>
+<span class="text-[10px] text-primary/60">1h ago</span>
+</div>
+<p class="text-xs mt-1 text-slate-600 dark:text-slate-400">Scenario "Stressed" indicates 12% revenue variance.</p>
+</div>
+<!-- Info Alert -->
+<div class="p-4 rounded-xl border-l-4 border-blue-500 bg-blue-50 dark:bg-blue-900/10">
+<div class="flex items-start justify-between">
+<p class="text-sm font-bold text-blue-700 dark:text-blue-400 uppercase tracking-tight">System Info</p>
+<span class="text-[10px] text-blue-400">4h ago</span>
+</div>
+<p class="text-xs mt-1 text-slate-600 dark:text-slate-400">Quarterly ESG data successfully synchronized.</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+</main>
+</body></html>

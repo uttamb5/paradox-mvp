@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width,initial-scale=1.0" name="viewport" />
+    <title>PARADOX | Portfolio Analysis</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap"
+        rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
+        rel="stylesheet" />
+    <script>tailwind.config = { darkMode: "class", theme: { extend: { colors: { "primary": "#0f1729", "accent-baseline": "#3b82f6", "accent-stressed": "#f59e0b", "accent-accel": "#10b981", "background-dark": "#10131c", "surface": "#1b1f2d", "border-dark": "#252a3a" }, fontFamily: { display: ["Inter"] } } } }</script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif
+        }
+
+        .no-scrollbar::-webkit-scrollbar {
+            display: none
+        }
+
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none
+        }
+
+        :root {
+            --sc: #3b82f6;
+            --sb: rgba(59, 130, 246, .12)
+        }
+
+        .scenario-baseline {
+            --sc: #3b82f6;
+            --sb: rgba(59, 130, 246, .12)
+        }
+
+        .scenario-stressed {
+            --sc: #f59e0b;
+            --sb: rgba(245, 158, 11, .12)
+        }
+
+        .scenario-accel {
+            --sc: #10b981;
+            --sb: rgba(16, 185, 129, .12)
+        }
+
+        .sp {
+            color: var(--sc);
+            background: var(--sb);
+            border-color: var(--sc)
+        }
+
+        #sidebar {
+            transition: width 250ms ease
+        }
+
+        #sidebar.collapsed {
+            width: 56px !important
+        }
+
+        #sidebar.collapsed .nav-label,
+        #sidebar.collapsed .sidebar-brand-text,
+        #sidebar.collapsed .nsl,
+        #sidebar.collapsed .sft {
+            display: none
+        }
+
+        #sidebar.collapsed .sidebar-brand {
+            justify-content: center;
+            padding: 1.25rem 0
+        }
+
+        #sidebar.collapsed .nav-link {
+            justify-content: center;
+            padding: 0.625rem 0
+        }
+
+        .nav-link {
+            position: relative
+        }
+
+        .bar {
+            position: absolute;
+            left: 0;
+            top: 20%;
+            bottom: 20%;
+            width: 3px;
+            border-radius: 0 3px 3px 0;
+            background: var(--sc);
+            opacity: 0;
+            transition: opacity 200ms
+        }
+
+        .nav-link.active .bar {
+            opacity: 1
+        }
+
+        .nav-link.active {
+            background: rgba(255, 255, 255, 0.08);
+            color: #fff
+        }
+
+        #cp {
+            width: 0;
+            overflow: hidden;
+            transition: width 280ms cubic-bezier(0.4, 0, 0.2, 1);
+            flex-shrink: 0
+        }
+
+        #cp.open {
+            width: 320px
+        }
+
+        #cp .pi {
+            width: 320px
+        }
+
+        .dm {
+            display: none
+        }
+
+        .dm.open {
+            display: block
+        }
+
+        @keyframes rp {
+
+            0%,
+            100% {
+                box-shadow: 0 0 0 0 rgba(59, 130, 246, 0.5)
+            }
+
+            50% {
+                box-shadow: 0 0 0 8px rgba(59, 130, 246, 0)
+            }
+        }
+
+        .ri {
+            animation: rp 2.4s infinite
+        }
+
+        .ch:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25)
+        }
+
+        .ch {
+            transition: transform 180ms ease, box-shadow 180ms ease
+        }
+
+        @keyframes sp2 {
+            to {
+                transform: rotate(360deg)
+            }
+        }
+
+        .is {
+            animation: sp2 1s linear infinite
+        }
+    </style>
+</head>
+
+<body id="ab" class="scenario-baseline bg-background-dark text-slate-100 font-display h-screen overflow-hidden">
+    <div class="flex h-full">
+        <!-- SIDEBAR -->
+        <aside id="sidebar" class="w-64 bg-primary flex flex-col flex-shrink-0 border-r border-border-dark">
+            <a href="../index.html"
+                class="sidebar-brand p-5 flex items-center gap-3 hover:bg-white/5 transition-colors cursor-pointer">
+                <div class="size-9 rounded-lg bg-white/10 flex items-center justify-center shrink-0"><span
+                        class="material-symbols-outlined text-white text-xl"
+                        style="font-variation-settings:'FILL' 1">blur_on</span></div>
+                <div class="sidebar-brand-text">
+                    <p class="text-base font-black leading-none tracking-tight">PARADOX</p>
+                    <p class="text-[9px] text-slate-500 uppercase tracking-widest mt-0.5">Enterprise Suite</p>
+                </div>
+            </a>
+            <button id="st"
+                class="mx-3 mb-3 flex items-center justify-center h-8 rounded-lg text-slate-500 hover:bg-white/5 hover:text-white transition-colors"><span
+                    class="material-symbols-outlined text-lg" id="sti">menu_open</span></button>
+            <nav class="flex-1 px-2 space-y-0.5 overflow-y-auto no-scrollbar mt-1">
+                <p class="nsl text-[9px] uppercase tracking-widest text-slate-600 font-bold px-3 pt-3 pb-1">Analysis</p>
+                <a href="../main_dashboard_overview/code.html"
+                    class="nav-link flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-400 hover:bg-white/5 hover:text-white transition-colors"><span
+                        class="bar"></span><span
+                        class="material-symbols-outlined text-xl shrink-0">dashboard</span><span
+                        class="nav-label text-sm font-medium">Overview</span></a>
+                <a href="../financial_metrics_dashboard/code.html"
+                    class="nav-link flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-400 hover:bg-white/5 hover:text-white transition-colors"><span
+                        class="bar"></span><span
+                        class="material-symbols-outlined text-xl shrink-0">bar_chart</span><span
+                        class="nav-label text-sm font-medium">Financial Metrics</span></a>
+                <a href="../portfolio_analysis_dashboard/code.html"
+                    class="nav-link active flex items-center gap-3 px-3 py-2.5 rounded-lg text-white transition-colors"><span
+                        class="bar"></span><span class="material-symbols-outlined text-xl shrink-0"
+                        style="font-variation-settings:'FILL' 1">pie_chart</span><span
+                        class="nav-label text-sm font-semibold">Portfolio Analysis</span></a>
+                <a href="../risk_management_dashboard/code.html"
+                    class="nav-link flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-400 hover:bg-white/5 hover:text-white transition-colors"><span
+                        class="bar"></span><span class="material-symbols-outlined text-xl shrink-0">security</span>
+                    <div class="flex flex-1 items-center justify-between min-w-0"><span
+                            class="nav-label text-sm font-medium">Risk Management</span><span
+                            class="text-[9px] bg-amber-900 text-amber-300 rounded-full px-1.5 py-0.5 font-bold">⚠
+                            3</span></div>
+                </a>
+                <p class="nsl text-[9px] uppercase tracking-widest text-slate-600 font-bold px-3 pt-4 pb-1">Compliance
+                </p>
+                <a href="../compliance_dashboard/code.html"
+                    class="nav-link flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-400 hover:bg-white/5 hover:text-white transition-colors"><span
+                        class="bar"></span><span
+                        class="material-symbols-outlined text-xl shrink-0">verified_user</span><span
+                        class="nav-label text-sm font-medium">Compliance</span></a>
+                <a href="../esg_performance_&_compliance/code.html"
+                    class="nav-link flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-400 hover:bg-white/5 hover:text-white transition-colors"><span
+                        class="bar"></span><span class="material-symbols-outlined text-xl shrink-0">eco</span><span
+                        class="nav-label text-sm font-medium">ESG Performance</span></a>
+            </nav>
+            <div class="p-3 border-t border-border-dark">
+                <button
+                    class="w-full flex items-center justify-center gap-2 bg-white/8 hover:bg-white/15 text-white py-2.5 rounded-lg text-sm font-semibold transition-all"><span
+                        class="material-symbols-outlined text-lg shrink-0">file_download</span><span class="sft">Export
+                        Report</span></button>
+            </div>
+        </aside>
+
+        <!-- MAIN -->
+        <div class="flex-1 flex flex-col overflow-hidden min-w-0">
+            <!-- HEADER -->
+            <header class="h-16 bg-surface border-b border-border-dark flex items-center px-5 gap-4 z-30 shrink-0">
+                <div class="relative shrink-0">
+                    <button
+                        class="flex items-center gap-2 bg-white/5 hover:bg-white/10 border border-border-dark rounded-lg px-3 py-1.5 text-sm font-semibold"
+                        onclick="ddt('fm')">
+                        <span class="size-2 rounded-full bg-accent-baseline inline-block"></span><span id="fl">FIBRA MX
+                            — Alpha</span><span
+                            class="material-symbols-outlined text-base text-slate-400">expand_more</span>
+                    </button>
+                    <div id="fm"
+                        class="dm absolute left-0 top-full mt-1 w-56 bg-surface border border-border-dark rounded-xl shadow-2xl z-50 py-1">
+                        <button onclick="sf('FIBRA MX — Alpha')"
+                            class="w-full text-left px-4 py-2 text-sm hover:bg-white/5">FIBRA MX — Alpha</button>
+                        <button onclick="sf('FIBRA Inn — Beta')"
+                            class="w-full text-left px-4 py-2 text-sm hover:bg-white/5">FIBRA Inn — Beta</button>
+                    </div>
+                </div>
+                <div class="flex flex-1 items-center justify-center gap-3">
+                    <div
+                        class="flex bg-white/5 rounded-lg p-0.5 border border-border-dark text-xs font-semibold gap-0.5">
+                        <button id="bb" class="sb px-3 py-1.5 rounded-md bg-white/10 text-white"
+                            onclick="ss('baseline')">Baseline</button>
+                        <button id="bs" class="sb px-3 py-1.5 rounded-md text-slate-400 hover:text-white"
+                            onclick="ss('stressed')">Stressed</button>
+                        <button id="ba" class="sb px-3 py-1.5 rounded-md text-slate-400 hover:text-white"
+                            onclick="ss('accel')">Accelerated</button>
+                    </div>
+                    <span id="sbadge" class="sp border text-xs font-bold px-2.5 py-1 rounded-full">Baseline</span>
+                    <div class="relative">
+                        <button
+                            class="flex items-center gap-1.5 bg-white/5 hover:bg-white/10 border border-border-dark rounded-lg px-3 py-1.5 text-sm font-medium"
+                            onclick="ddt('qm')">
+                            <span class="material-symbols-outlined text-base text-slate-400">calendar_month</span><span
+                                id="ql">Q1 2026</span><span
+                                class="material-symbols-outlined text-base text-slate-400">expand_more</span>
+                        </button>
+                        <div id="qm"
+                            class="dm absolute left-0 top-full mt-1 w-36 bg-surface border border-border-dark rounded-xl shadow-2xl z-50 py-1">
+                            <button onclick="sq('Q4 2025')"
+                                class="w-full text-left px-4 py-2 text-sm hover:bg-white/5">Q4 2025</button>
+                            <button onclick="sq('Q1 2026')"
+                                class="w-full text-left px-4 py-2 text-sm hover:bg-white/5">Q1 2026</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="flex items-center gap-3 shrink-0">
+                    <button id="rb"
+                        class="ri flex items-center gap-2 bg-accent-baseline hover:bg-blue-500 text-white text-sm font-bold px-4 py-2 rounded-lg"
+                        onclick="rp2()">
+                        <span class="material-symbols-outlined text-lg" id="ri2">play_circle</span><span id="rl">Run
+                            PARADOX</span>
+                    </button>
+                    <button class="relative p-2 text-slate-400 hover:bg-white/5 rounded-full"><span
+                            class="material-symbols-outlined">notifications</span><span
+                            class="absolute top-1.5 right-1.5 size-2 bg-rose-500 rounded-full border-2 border-surface"></span></button>
+                    <div class="relative">
+                        <button class="flex items-center gap-2 hover:bg-white/5 rounded-lg px-2 py-1.5"
+                            onclick="ddt('um')">
+                            <div class="size-8 rounded-full bg-white/10 overflow-hidden border-2 border-border-dark">
+                                <img alt="User" class="w-full h-full object-cover"
+                                    src="https://lh3.googleusercontent.com/aida-public/AB6AXuCHfA6czbjMExMLlK6J9T5x6jeiMSnjjlmg0prxqPiY3qf-629Hbkr0qpFEuxlmyzC7KJHTcQVIUfJSrOfhPln-k8YiYSOosmPOol81WlCr_wiQqFaK3XoJiTkpb0GRancTAg4nf07eCflEBAFzeUAQ82_kxvihVos13jqv-f7dKWMgZmtAAVnu_I7N4juI5bQCpjMZ-Wi2zWVq6DxuaMyUbPDDXM6pYK4lUaAWxyXkl1g1QaRGCxNlvWDFBwnitbKSUHp0k5G1hew" />
+                            </div>
+                            <span class="text-xs font-semibold hidden sm:block">Admin User</span><span
+                                class="material-symbols-outlined text-sm text-slate-400">expand_more</span>
+                        </button>
+                        <div id="um"
+                            class="dm absolute right-0 top-full mt-1 w-48 bg-surface border border-border-dark rounded-xl shadow-2xl z-50 py-1">
+                            <button
+                                class="w-full text-left px-4 py-2 text-sm hover:bg-white/5 flex items-center gap-2"><span
+                                    class="material-symbols-outlined text-base">logout</span>Sign Out</button>
+                        </div>
+                    </div>
+                    <button class="p-2 text-slate-400 hover:bg-white/5 rounded-full" onclick="tcp()"><span
+                            class="material-symbols-outlined">dock_to_right</span></button>
+                </div>
+            </header>
+
+            <!-- CONTENT -->
+            <main class="flex-1 overflow-y-auto no-scrollbar p-6 space-y-5">
+                <!-- Breadcrumb -->
+                <div class="flex items-center gap-1.5 text-xs text-slate-500">
+                    <a href="../generated_screen_2/code.html" class="hover:text-white">Launchpad</a>
+                    <span class="material-symbols-outlined text-sm">chevron_right</span>
+                    <span class="text-slate-200 font-semibold">Portfolio Analysis</span>
+                    <span class="material-symbols-outlined text-sm">chevron_right</span>
+                    <a href="../portfolio_analysis_&_concentration/code.html" class="hover:text-white">Geographic
+                        Concentration</a>
+                </div>
+
+                <!-- KPI Cards -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div class="ch bg-surface border border-border-dark p-5 rounded-2xl">
+                        <p class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Total AUM</p>
+                        <div class="flex items-end justify-between">
+                            <h3 class="text-2xl font-black">$4.24B</h3><span
+                                class="text-emerald-400 text-xs font-black flex items-center"><span
+                                    class="material-symbols-outlined text-xs">trending_up</span>2.4%</span>
+                        </div>
+                    </div>
+                    <div class="ch bg-surface border border-border-dark p-5 rounded-2xl">
+                        <p class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Avg Occupancy</p>
+                        <div class="flex items-end justify-between">
+                            <h3 class="text-2xl font-black">94.2%</h3><span
+                                class="text-rose-400 text-xs font-black flex items-center"><span
+                                    class="material-symbols-outlined text-xs">trending_down</span>0.5%</span>
+                        </div>
+                    </div>
+                    <div class="ch bg-surface border border-border-dark p-5 rounded-2xl">
+                        <p class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Total Sq Ft</p>
+                        <div class="flex items-end justify-between">
+                            <h3 class="text-2xl font-black">12.5M</h3><span
+                                class="text-emerald-400 text-xs font-black flex items-center"><span
+                                    class="material-symbols-outlined text-xs">trending_up</span>1.2%</span>
+                        </div>
+                    </div>
+                    <div class="ch bg-surface border border-border-dark p-5 rounded-2xl">
+                        <p class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Net Leasable Area</p>
+                        <div class="flex items-end justify-between">
+                            <h3 class="text-2xl font-black">10.8M</h3><span
+                                class="text-emerald-400 text-xs font-black flex items-center"><span
+                                    class="material-symbols-outlined text-xs">trending_up</span>0.8%</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Geographic & Asset Type -->
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+                    <div
+                        class="ch lg:col-span-2 bg-surface border border-border-dark rounded-2xl overflow-hidden flex flex-col">
+                        <div class="p-5 border-b border-border-dark flex justify-between items-center">
+                            <h4 class="font-bold">Geographic Distribution</h4><span
+                                class="px-2 py-1 rounded bg-white/5 text-[10px] font-bold text-slate-400 uppercase">Global</span>
+                        </div>
+                        <div class="flex-1 min-h-[300px] relative bg-white/3 p-4">
+                            <div class="w-full h-full bg-white/5 rounded-lg relative overflow-hidden">
+                                <div class="absolute inset-0 opacity-20 bg-gradient-to-br from-blue-900 to-slate-900">
+                                </div>
+                                <div
+                                    class="absolute top-1/4 left-1/4 size-4 bg-accent-baseline rounded-full border-2 border-white ring-4 ring-blue-500/20">
+                                </div>
+                                <div class="absolute top-1/2 left-1/2 size-6 bg-accent-baseline rounded-full border-2 border-white ring-8 ring-blue-500/20 animate-ping"
+                                    style="animation-duration:3s"></div>
+                                <div
+                                    class="absolute top-1/2 left-1/2 size-6 bg-accent-baseline rounded-full border-2 border-white">
+                                </div>
+                                <div
+                                    class="absolute bottom-1/3 right-1/4 size-4 bg-accent-baseline/60 rounded-full border-2 border-white ring-4 ring-blue-500/20">
+                                </div>
+                                <div
+                                    class="absolute top-1/3 right-1/3 size-5 bg-accent-baseline/80 rounded-full border-2 border-white ring-4 ring-blue-500/20">
+                                </div>
+                                <div
+                                    class="absolute bottom-4 right-4 bg-surface/90 backdrop-blur p-3 rounded-lg border border-border-dark text-[10px] space-y-1.5">
+                                    <div class="flex items-center gap-2"><span
+                                            class="size-2 rounded-full bg-accent-baseline"></span>High Density</div>
+                                    <div class="flex items-center gap-2"><span
+                                            class="size-2 rounded-full bg-accent-baseline/40"></span>Emerging</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="ch bg-surface border border-border-dark rounded-2xl flex flex-col">
+                        <div class="p-5 border-b border-border-dark">
+                            <h4 class="font-bold">Asset Type Breakdown</h4>
+                        </div>
+                        <div class="flex-1 flex flex-col items-center justify-center p-8">
+                            <div class="relative size-44 flex items-center justify-center">
+                                <svg class="absolute inset-0 w-full h-full -rotate-90" viewBox="0 0 100 100">
+                                    <circle cx="50" cy="50" r="40" fill="none" stroke="rgba(255,255,255,0.05)"
+                                        stroke-width="12" />
+                                    <circle cx="50" cy="50" r="40" fill="none" stroke="var(--sc)" stroke-width="12"
+                                        stroke-dasharray="113 251" stroke-dashoffset="0" />
+                                    <circle cx="50" cy="50" r="40" fill="none" stroke="rgba(100,116,139,0.5)"
+                                        stroke-width="12" stroke-dasharray="80 251" stroke-dashoffset="-113" />
+                                    <circle cx="50" cy="50" r="40" fill="none" stroke="rgba(255,255,255,0.15)"
+                                        stroke-width="12" stroke-dasharray="58 251" stroke-dashoffset="-193" />
+                                </svg>
+                                <div class="text-center">
+                                    <p class="text-3xl font-black">3</p>
+                                    <p class="text-[10px] uppercase font-bold text-slate-400">Categories</p>
+                                </div>
+                            </div>
+                            <div class="mt-8 w-full space-y-3">
+                                <div class="flex items-center justify-between text-sm">
+                                    <div class="flex items-center gap-2"><span
+                                            class="size-3 rounded-sm bg-accent-baseline"></span><span
+                                            class="text-slate-400">Industrial</span></div><span
+                                        class="font-bold">45%</span>
+                                </div>
+                                <div class="flex items-center justify-between text-sm">
+                                    <div class="flex items-center gap-2"><span
+                                            class="size-3 rounded-sm bg-slate-500"></span><span
+                                            class="text-slate-400">Office</span></div><span class="font-bold">32%</span>
+                                </div>
+                                <div class="flex items-center justify-between text-sm">
+                                    <div class="flex items-center gap-2"><span
+                                            class="size-3 rounded-sm bg-white/15"></span><span
+                                            class="text-slate-400">Retail</span></div><span class="font-bold">23%</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Trends & Top Assets -->
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 pb-4">
+                    <div class="ch bg-surface border border-border-dark rounded-2xl flex flex-col">
+                        <div class="p-5 border-b border-border-dark flex justify-between items-center">
+                            <h4 class="font-bold">Occupancy Trends</h4><select
+                                class="text-xs bg-transparent border-none focus:ring-0 text-slate-500">
+                                <option>5Y Historical</option>
+                            </select>
+                        </div>
+                        <div class="p-4 h-[220px] flex items-end gap-1.5">
+                            <div class="flex-1 flex flex-col-reverse h-full gap-0.5">
+                                <div class="rounded-t" style="height:60%;background:var(--sc)"></div>
+                                <div class="rounded-t opacity-20" style="height:20%;background:var(--sc)"></div>
+                            </div>
+                            <div class="flex-1 flex flex-col-reverse h-full gap-0.5">
+                                <div class="rounded-t" style="height:65%;background:var(--sc)"></div>
+                                <div class="rounded-t opacity-20" style="height:20%;background:var(--sc)"></div>
+                            </div>
+                            <div class="flex-1 flex flex-col-reverse h-full gap-0.5">
+                                <div class="rounded-t" style="height:70%;background:var(--sc)"></div>
+                                <div class="rounded-t opacity-20" style="height:22%;background:var(--sc)"></div>
+                            </div>
+                            <div class="flex-1 flex flex-col-reverse h-full gap-0.5">
+                                <div class="rounded-t" style="height:68%;background:var(--sc)"></div>
+                                <div class="rounded-t opacity-20" style="height:20%;background:var(--sc)"></div>
+                            </div>
+                            <div class="flex-1 flex flex-col-reverse h-full gap-0.5">
+                                <div class="rounded-t" style="height:72%;background:var(--sc)"></div>
+                                <div class="rounded-t opacity-20" style="height:23%;background:var(--sc)"></div>
+                            </div>
+                            <div class="flex-1 flex flex-col-reverse h-full gap-0.5">
+                                <div class="rounded-t" style="height:75%;background:var(--sc)"></div>
+                                <div class="rounded-t opacity-20" style="height:20%;background:var(--sc)"></div>
+                            </div>
+                        </div>
+                        <div class="px-4 pb-4 flex justify-between text-[10px] text-slate-500 font-bold uppercase">
+                            <span>2020</span><span>2021</span><span>2022</span><span>2023</span><span>2024</span><span>2025</span>
+                        </div>
+                    </div>
+                    <div class="ch lg:col-span-2 bg-surface border border-border-dark rounded-2xl overflow-hidden">
+                        <div class="p-5 border-b border-border-dark flex justify-between items-center">
+                            <h4 class="font-bold">Top Assets by Valuation</h4><a
+                                class="text-xs font-bold text-accent-baseline hover:underline" href="#">View All</a>
+                        </div>
+                        <table class="w-full text-left">
+                            <thead class="bg-white/3 border-b border-border-dark">
+                                <tr>
+                                    <th
+                                        class="px-5 py-3.5 text-[10px] font-bold text-slate-500 uppercase tracking-wider">
+                                        Asset Name</th>
+                                    <th
+                                        class="px-5 py-3.5 text-[10px] font-bold text-slate-500 uppercase tracking-wider">
+                                        Region</th>
+                                    <th
+                                        class="px-5 py-3.5 text-[10px] font-bold text-slate-500 uppercase tracking-wider text-right">
+                                        Valuation</th>
+                                    <th
+                                        class="px-5 py-3.5 text-[10px] font-bold text-slate-500 uppercase tracking-wider text-right">
+                                        Occ.</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-border-dark text-sm">
+                                <tr class="hover:bg-white/3">
+                                    <td class="px-5 py-3.5 font-semibold">Summit Logistics Center</td>
+                                    <td class="px-5 py-3.5 text-slate-500">North America</td>
+                                    <td class="px-5 py-3.5 font-bold text-right">$482.5M</td>
+                                    <td class="px-5 py-3.5 text-right text-emerald-400 font-bold">98.2%</td>
+                                </tr>
+                                <tr class="hover:bg-white/3">
+                                    <td class="px-5 py-3.5 font-semibold">Harbor Tech Plaza</td>
+                                    <td class="px-5 py-3.5 text-slate-500">EMEA</td>
+                                    <td class="px-5 py-3.5 font-bold text-right">$391.2M</td>
+                                    <td class="px-5 py-3.5 text-right font-bold">91.5%</td>
+                                </tr>
+                                <tr class="hover:bg-white/3">
+                                    <td class="px-5 py-3.5 font-semibold">Pacific Galleria</td>
+                                    <td class="px-5 py-3.5 text-slate-500">APAC</td>
+                                    <td class="px-5 py-3.5 font-bold text-right">$315.8M</td>
+                                    <td class="px-5 py-3.5 text-right font-bold">88.4%</td>
+                                </tr>
+                                <tr class="hover:bg-white/3">
+                                    <td class="px-5 py-3.5 font-semibold">Delta Distribution Hub</td>
+                                    <td class="px-5 py-3.5 text-slate-500">North America</td>
+                                    <td class="px-5 py-3.5 font-bold text-right">$294.0M</td>
+                                    <td class="px-5 py-3.5 text-right text-emerald-400 font-bold">100%</td>
+                                </tr>
+                                <tr class="hover:bg-white/3">
+                                    <td class="px-5 py-3.5 font-semibold">Atlas Corporate Tower</td>
+                                    <td class="px-5 py-3.5 text-slate-500">North America</td>
+                                    <td class="px-5 py-3.5 font-bold text-right">$210.3M</td>
+                                    <td class="px-5 py-3.5 text-right text-amber-400 font-bold">76.9%</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </main>
+        </div>
+
+        <!-- RIGHT PANEL -->
+        <aside id="cp" class="bg-surface border-l border-border-dark flex flex-col z-20 overflow-hidden">
+            <div class="pi flex flex-col h-full">
+                <div class="flex items-center justify-between px-5 py-4 border-b border-border-dark shrink-0">
+                    <div>
+                        <p class="text-sm font-bold">Run Context</p>
+                        <p class="text-[10px] text-slate-500 mt-0.5">PARADOX Engine</p>
+                    </div>
+                    <button onclick="tcp()"
+                        class="p-1.5 text-slate-400 hover:text-white hover:bg-white/5 rounded-lg"><span
+                            class="material-symbols-outlined text-lg">close</span></button>
+                </div>
+                <div class="flex-1 overflow-y-auto no-scrollbar p-5">
+                    <div class="bg-white/3 rounded-xl border border-border-dark divide-y divide-border-dark text-xs">
+                        <div class="flex justify-between px-4 py-2.5"><span class="text-slate-500">Scenario</span><span
+                                id="ps"
+                                class="font-semibold sp border rounded-full px-2 py-0.5 text-[10px]">Baseline</span>
+                        </div>
+                        <div class="flex justify-between px-4 py-2.5"><span class="text-slate-500">Quarter</span><span
+                                class="text-slate-300">Q1 2026</span></div>
+                        <div class="flex justify-between px-4 py-2.5"><span class="text-slate-500">Status</span><span
+                                class="text-emerald-400 font-semibold flex items-center gap-1"><span
+                                    class="size-1.5 rounded-full bg-emerald-400 inline-block"></span>Complete</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </aside>
+    </div>
+    <div id="ov" class="fixed inset-0 z-40 hidden" onclick="cad()"></div>
+    <script>
+        const sm = { baseline: { label: 'Baseline', cls: 'scenario-baseline', bid: 'bb', rc: '#3b82f6' }, stressed: { label: 'Stressed', cls: 'scenario-stressed', bid: 'bs', rc: '#f59e0b' }, accel: { label: 'Accelerated', cls: 'scenario-accel', bid: 'ba', rc: '#10b981' } };
+        function ss(k) { const m = sm[k]; if (!m) return; document.getElementById('ab').className = document.getElementById('ab').className.replace(/scenario-\w+/, m.cls); document.getElementById('sbadge').textContent = m.label; document.getElementById('ps').textContent = m.label; document.querySelectorAll('.sb').forEach(b => { b.classList.remove('bg-white/10', 'text-white'); b.classList.add('text-slate-400') }); const ab = document.getElementById(m.bid); ab.classList.add('bg-white/10', 'text-white'); ab.classList.remove('text-slate-400'); document.getElementById('rb').style.backgroundColor = m.rc; }
+        function sf(n) { document.getElementById('fl').textContent = n; cad(); }
+        function sq(q) { document.getElementById('ql').textContent = q; cad(); }
+        function rp2() { const b = document.getElementById('rb'), i = document.getElementById('ri2'), l = document.getElementById('rl'); b.disabled = true; i.classList.add('is'); l.textContent = 'Running…'; b.classList.remove('ri'); setTimeout(() => { i.classList.remove('is'); i.textContent = 'check_circle'; l.textContent = 'Complete'; setTimeout(() => { i.textContent = 'play_circle'; l.textContent = 'Run PARADOX'; b.disabled = false; b.classList.add('ri'); }, 2500); }, 3000); }
+        document.getElementById('st').addEventListener('click', () => { const s = document.getElementById('sidebar'); s.classList.toggle('collapsed'); document.getElementById('sti').textContent = s.classList.contains('collapsed') ? 'menu' : 'menu_open'; });
+        function tcp() { document.getElementById('cp').classList.toggle('open'); }
+        function ddt(id) { const m = document.getElementById(id), o = document.getElementById('ov'), op = m.classList.contains('open'); cad(); if (!op) { m.classList.add('open'); o.classList.remove('hidden'); } }
+        function cad() { document.querySelectorAll('.dm').forEach(m => m.classList.remove('open')); document.getElementById('ov').classList.add('hidden'); }
+    </script>
+</body>
+
+</html>

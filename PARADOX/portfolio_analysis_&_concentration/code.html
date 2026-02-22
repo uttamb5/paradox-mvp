@@ -1,0 +1,942 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>PARADOX | Portfolio Analysis & Concentration</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap"
+        rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
+        rel="stylesheet" />
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#0f1729",
+                        "primary-hover": "#1a2744",
+                        "accent-baseline": "#3b82f6",
+                        "accent-stressed": "#f59e0b",
+                        "accent-accel": "#10b981",
+                        "background-light": "#f6f7f8",
+                        "background-dark": "#10131c",
+                        "surface": "#1b1f2d",
+                        "border-dark": "#252a3a",
+                    },
+                    fontFamily: { display: ["Inter"] },
+                    borderRadius: { DEFAULT: "0.25rem", lg: "0.5rem", xl: "0.75rem", "2xl": "1rem", full: "9999px" },
+                    width: { "context-panel": "320px" },
+                },
+            },
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        :root {
+            --scenario-color: #3b82f6;
+            --scenario-bg: rgba(59, 130, 246, .12);
+        }
+
+        .scenario-baseline {
+            --scenario-color: #3b82f6;
+            --scenario-bg: rgba(59, 130, 246, .12);
+        }
+
+        .scenario-stressed {
+            --scenario-color: #f59e0b;
+            --scenario-bg: rgba(245, 158, 11, .12);
+        }
+
+        .scenario-accel {
+            --scenario-color: #10b981;
+            --scenario-bg: rgba(16, 185, 129, .12);
+        }
+
+        .sp {
+            color: var(--scenario-color);
+            background: var(--scenario-bg);
+            border-color: var(--scenario-color);
+        }
+
+        #sidebar {
+            transition: width 250ms ease;
+        }
+
+        #sidebar.collapsed {
+            width: 56px !important;
+        }
+
+        #sidebar.collapsed .nav-label,
+        #sidebar.collapsed .sidebar-brand-text,
+        #sidebar.collapsed .nav-section-label,
+        #sidebar.collapsed .sidebar-footer-text {
+            display: none;
+        }
+
+        #sidebar.collapsed .sidebar-brand {
+            justify-content: center;
+            padding: 1.25rem 0;
+        }
+
+        #sidebar.collapsed .nav-link {
+            justify-content: center;
+            padding: 0.625rem 0;
+        }
+
+        .nav-link {
+            position: relative;
+        }
+
+        .nav-link-active-bar {
+            position: absolute;
+            left: 0;
+            top: 20%;
+            bottom: 20%;
+            width: 3px;
+            border-radius: 0 3px 3px 0;
+            background: var(--scenario-color);
+            opacity: 0;
+            transition: opacity 200ms;
+        }
+
+        .nav-link.active .nav-link-active-bar {
+            opacity: 1;
+        }
+
+        .nav-link.active {
+            background: rgba(255, 255, 255, 0.08);
+            color: #fff;
+        }
+
+        #context-panel {
+            width: 0;
+            overflow: hidden;
+            transition: width 280ms cubic-bezier(0.4, 0, 0.2, 1);
+            flex-shrink: 0;
+        }
+
+        #context-panel.open {
+            width: 320px;
+        }
+
+        #context-panel .panel-inner {
+            width: 320px;
+        }
+
+        .dropdown-menu {
+            display: none;
+        }
+
+        .dropdown-menu.open {
+            display: block;
+        }
+
+        @keyframes run-pulse {
+
+            0%,
+            100% {
+                box-shadow: 0 0 0 0 rgba(59, 130, 246, 0.5)
+            }
+
+            50% {
+                box-shadow: 0 0 0 8px rgba(59, 130, 246, 0)
+            }
+        }
+
+        .run-pulse {
+            animation: run-pulse 2.4s infinite;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .spin {
+            animation: spin 1s linear infinite;
+        }
+
+        .heatmap-cell {
+            transition: outline 120ms;
+        }
+
+        .heatmap-cell:hover {
+            outline: 2px solid var(--scenario-color);
+            z-index: 10;
+        }
+    </style>
+</head>
+
+<body id="app-body" class="scenario-baseline bg-background-dark text-slate-100 font-display h-screen overflow-hidden">
+    <div class="flex h-full">
+
+        <!-- LEFT NAV RAIL -->
+        <aside id="sidebar" class="w-64 bg-primary flex flex-col flex-shrink-0 border-r border-border-dark">
+            <a href="../index.html"
+                class="sidebar-brand p-5 flex items-center gap-3 hover:bg-white/5 transition-colors cursor-pointer">
+                <div class="size-9 rounded-lg bg-white/10 flex items-center justify-center shrink-0">
+                    <span class="material-symbols-outlined text-white text-xl"
+                        style="font-variation-settings:'FILL' 1">blur_on</span>
+                </div>
+                <div class="sidebar-brand-text">
+                    <p class="text-base font-black leading-none tracking-tight">PARADOX</p>
+                    <p class="text-[9px] text-slate-500 uppercase tracking-widest mt-0.5">Enterprise Suite</p>
+                </div>
+            </a>
+            <button id="sidebar-toggle"
+                class="mx-3 mb-3 flex items-center justify-center h-8 rounded-lg text-slate-500 hover:bg-white/5 hover:text-white transition-colors">
+                <span class="material-symbols-outlined text-lg" id="sidebar-toggle-icon">menu_open</span>
+            </button>
+            <nav class="flex-1 px-2 space-y-0.5 overflow-y-auto no-scrollbar mt-1">
+                <p
+                    class="nav-section-label text-[9px] uppercase tracking-widest text-slate-600 font-bold px-3 pt-3 pb-1">
+                    Analysis</p>
+                <a href="../main_dashboard_overview/code.html"
+                    class="nav-link flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-300 hover:bg-white/5 hover:text-white transition-colors">
+                    <span class="nav-link-active-bar"></span>
+                    <span class="material-symbols-outlined text-xl shrink-0">dashboard</span>
+                    <span class="nav-label text-sm font-medium truncate">Overview</span>
+                </a>
+                <a href="../financial_metrics_dashboard/code.html"
+                    class="nav-link flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-300 hover:bg-white/5 hover:text-white transition-colors">
+                    <span class="nav-link-active-bar"></span>
+                    <span class="material-symbols-outlined text-xl shrink-0">bar_chart</span>
+                    <span class="nav-label text-sm font-medium truncate">Financial Metrics</span>
+                </a>
+                <a href="../portfolio_analysis_dashboard/code.html"
+                    class="nav-link active flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-300 hover:bg-white/5 hover:text-white transition-colors"
+                    data-module="portfolio">
+                    <span class="nav-link-active-bar"></span>
+                    <span class="material-symbols-outlined text-xl shrink-0"
+                        style="font-variation-settings:'FILL' 1">pie_chart</span>
+                    <span class="nav-label text-sm font-medium truncate">Portfolio Analysis</span>
+                </a>
+                <a href="../risk_management_dashboard/code.html"
+                    class="nav-link flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-300 hover:bg-white/5 hover:text-white transition-colors">
+                    <span class="nav-link-active-bar"></span>
+                    <span class="material-symbols-outlined text-xl shrink-0">security</span>
+                    <div class="flex flex-1 items-center justify-between min-w-0">
+                        <span class="nav-label text-sm font-medium truncate">Risk Management</span>
+                        <span
+                            class="nav-badge text-[9px] bg-amber-900 text-amber-300 rounded-full px-1.5 py-0.5 font-bold">⚠
+                            3</span>
+                    </div>
+                </a>
+                <p
+                    class="nav-section-label text-[9px] uppercase tracking-widest text-slate-600 font-bold px-3 pt-4 pb-1">
+                    Compliance</p>
+                <a href="../compliance_dashboard/code.html"
+                    class="nav-link flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-300 hover:bg-white/5 hover:text-white transition-colors">
+                    <span class="nav-link-active-bar"></span>
+                    <span class="material-symbols-outlined text-xl shrink-0">verified_user</span>
+                    <span class="nav-label text-sm font-medium truncate">Compliance</span>
+                </a>
+                <a href="../esg_performance_&_compliance/code.html"
+                    class="nav-link flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-300 hover:bg-white/5 hover:text-white transition-colors">
+                    <span class="nav-link-active-bar"></span>
+                    <span class="material-symbols-outlined text-xl shrink-0">eco</span>
+                    <span class="nav-label text-sm font-medium truncate">ESG Performance</span>
+                </a>
+            </nav>
+            <div class="p-3 border-t border-border-dark">
+                <button
+                    class="w-full flex items-center justify-center gap-2 bg-white/8 hover:bg-white/15 text-white py-2.5 rounded-lg text-sm font-semibold transition-all">
+                    <span class="material-symbols-outlined text-lg shrink-0">file_download</span>
+                    <span class="sidebar-footer-text">Export Report</span>
+                </button>
+            </div>
+        </aside>
+
+        <!-- MAIN COLUMN -->
+        <div class="flex-1 flex flex-col overflow-hidden min-w-0">
+            <!-- HEADER BAR -->
+            <header class="h-16 bg-surface border-b border-border-dark flex items-center px-5 gap-4 z-30 shrink-0">
+                <div class="relative shrink-0">
+                    <button
+                        class="flex items-center gap-2 bg-white/5 hover:bg-white/10 border border-border-dark rounded-lg px-3 py-1.5 text-sm font-semibold"
+                        onclick="toggleDropdown('fund-menu')">
+                        <span class="size-2 rounded-full bg-accent-baseline inline-block"></span>
+                        <span id="fund-label">FIBRA MX — Alpha</span>
+                        <span class="material-symbols-outlined text-base text-slate-400">expand_more</span>
+                    </button>
+                    <div id="fund-menu"
+                        class="dropdown-menu absolute left-0 top-full mt-1 w-56 bg-surface border border-border-dark rounded-xl shadow-2xl z-50 py-1">
+                        <button onclick="setFund('FIBRA MX — Alpha')"
+                            class="w-full text-left px-4 py-2 text-sm hover:bg-white/5">FIBRA MX — Alpha</button>
+                        <button onclick="setFund('FIBRA Inn — Beta')"
+                            class="w-full text-left px-4 py-2 text-sm hover:bg-white/5">FIBRA Inn — Beta</button>
+                    </div>
+                </div>
+                <div class="flex flex-1 items-center justify-center gap-3">
+                    <div
+                        class="flex bg-white/5 rounded-lg p-0.5 border border-border-dark text-xs font-semibold gap-0.5">
+                        <button id="btn-baseline" class="scenario-btn px-3 py-1.5 rounded-md bg-white/10 text-white"
+                            onclick="setScenario('baseline')">Baseline</button>
+                        <button id="btn-stressed"
+                            class="scenario-btn px-3 py-1.5 rounded-md text-slate-400 hover:text-white"
+                            onclick="setScenario('stressed')">Stressed</button>
+                        <button id="btn-accel"
+                            class="scenario-btn px-3 py-1.5 rounded-md text-slate-400 hover:text-white"
+                            onclick="setScenario('accel')">Accelerated</button>
+                    </div>
+                    <span id="scenario-badge"
+                        class="sp border text-xs font-bold px-2.5 py-1 rounded-full">Baseline</span>
+                    <div class="relative">
+                        <button
+                            class="flex items-center gap-1.5 bg-white/5 hover:bg-white/10 border border-border-dark rounded-lg px-3 py-1.5 text-sm font-medium"
+                            onclick="toggleDropdown('quarter-menu')">
+                            <span class="material-symbols-outlined text-base text-slate-400">calendar_month</span>
+                            <span id="quarter-label">Q1 2026</span>
+                            <span class="material-symbols-outlined text-base text-slate-400">expand_more</span>
+                        </button>
+                        <div id="quarter-menu"
+                            class="dropdown-menu absolute left-0 top-full mt-1 w-36 bg-surface border border-border-dark rounded-xl shadow-2xl z-50 py-1">
+                            <button onclick="setQuarter('Q4 2025')"
+                                class="w-full text-left px-4 py-2 text-sm hover:bg-white/5">Q4 2025</button>
+                            <button onclick="setQuarter('Q1 2026')"
+                                class="w-full text-left px-4 py-2 text-sm hover:bg-white/5">Q1 2026</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="flex items-center gap-3 shrink-0">
+                    <button id="run-btn"
+                        class="run-pulse flex items-center gap-2 bg-accent-baseline hover:bg-blue-500 text-white text-sm font-bold px-4 py-2 rounded-lg"
+                        onclick="runParadox()">
+                        <span class="material-symbols-outlined text-lg" id="run-icon">play_circle</span>
+                        <span id="run-label">Run PARADOX</span>
+                    </button>
+                    <button class="relative p-2 text-slate-400 hover:bg-white/5 rounded-full">
+                        <span class="material-symbols-outlined">notifications</span>
+                        <span
+                            class="absolute top-1.5 right-1.5 size-2 bg-rose-500 rounded-full border-2 border-surface"></span>
+                    </button>
+                    <div class="relative">
+                        <button class="flex items-center gap-2 hover:bg-white/5 rounded-lg px-2 py-1.5"
+                            onclick="toggleDropdown('user-menu')">
+                            <div class="size-8 rounded-full bg-white/10 overflow-hidden border-2 border-border-dark">
+                                <img alt="User" class="w-full h-full object-cover"
+                                    src="https://lh3.googleusercontent.com/aida-public/AB6AXuCHfA6czbjMExMLlK6J9T5x6jeiMSnjjlmg0prxqPiY3qf-629Hbkr0qpFEuxlmyzC7KJHTcQVIUfJSrOfhPln-k8YiYSOosmPOol81WlCr_wiQqFaK3XoJiTkpb0GRancTAg4nf07eCflEBAFzeUAQ82_kxvihVos13jqv-f7dKWMgZmtAAVnu_I7N4juI5bQCpjMZ-Wi2zWVq6DxuaMyUbPDDXM6pYK4lUaAWxyXkl1g1QaRGCxNlvWDFBwnitbKSUHp0k5G1hew" />
+                            </div>
+                            <span class="text-xs font-semibold hidden sm:block">Admin User</span>
+                            <span class="material-symbols-outlined text-sm text-slate-400">expand_more</span>
+                        </button>
+                        <div id="user-menu"
+                            class="dropdown-menu absolute right-0 top-full mt-1 w-48 bg-surface border border-border-dark rounded-xl shadow-2xl z-50 py-1">
+                            <button class="w-full text-left px-4 py-2 text-sm hover:bg-white/5 flex items-center gap-2">
+                                <span class="material-symbols-outlined text-base">logout</span>Sign Out
+                            </button>
+                        </div>
+                    </div>
+                    <button class="p-2 text-slate-400 hover:bg-white/5 rounded-full" onclick="toggleContextPanel()">
+                        <span class="material-symbols-outlined">dock_to_right</span>
+                    </button>
+                </div>
+            </header>
+
+            <!-- CONTENT AREA -->
+            <main class="flex-1 overflow-y-auto no-scrollbar p-6 space-y-5">
+                <!-- Breadcrumb -->
+                <div class="flex items-center gap-1.5 text-xs text-slate-500">
+                    <a href="../generated_screen_2/code.html" class="hover:text-white transition-colors">Launchpad</a>
+                    <span class="material-symbols-outlined text-sm">chevron_right</span>
+                    <a href="../portfolio_analysis_dashboard/code.html"
+                        class="hover:text-white transition-colors">Portfolio Analysis</a>
+                    <span class="material-symbols-outlined text-sm">chevron_right</span>
+                    <span class="text-slate-200 font-semibold">Geographic Concentration</span>
+                </div>
+                <!-- Page header -->
+                <div class="flex items-start justify-between gap-4">
+                    <div>
+                        <h1 class="text-2xl font-bold tracking-tight">Portfolio Analysis & Concentration</h1>
+                        <p class="text-sm text-slate-400 mt-1">Geographic concentration, sector breakdown, top tenant
+                            exposure, and asset yield heatmap.</p>
+                    </div>
+                    <button
+                        class="flex items-center gap-2 bg-white/5 hover:bg-white/10 border border-border-dark rounded-lg px-4 py-2 text-sm font-semibold shrink-0 transition-colors">
+                        <span class="material-symbols-outlined text-base">download</span>Export
+                    </button>
+                </div>
+
+                <!-- KPI Summary -->
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div class="bg-surface border border-border-dark p-5 rounded-2xl">
+                        <p class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Total AUM</p>
+                        <div class="flex items-end justify-between mb-3">
+                            <h3 class="text-2xl font-black">$4,284.1M</h3>
+                            <span class="text-emerald-400 text-xs font-black flex items-center"><span
+                                    class="material-symbols-outlined text-xs">trending_up</span>+2.4%</span>
+                        </div>
+                        <div class="h-1.5 w-full bg-white/5 rounded-full overflow-hidden">
+                            <div class="h-full rounded-full w-[72%]" style="background:var(--scenario-color)"></div>
+                        </div>
+                    </div>
+                    <div class="bg-surface border border-border-dark p-5 rounded-2xl">
+                        <p class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Portfolio WALE</p>
+                        <div class="flex items-end justify-between mb-3">
+                            <h3 class="text-2xl font-black">7.2 Years</h3>
+                            <span class="text-xs font-bold" style="color:var(--scenario-color)">Stable</span>
+                        </div>
+                        <p class="text-xs text-slate-500">Target: 8.0 Years</p>
+                    </div>
+                    <div class="bg-surface border border-border-dark p-5 rounded-2xl">
+                        <p class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Occupancy Rate</p>
+                        <div class="flex items-end justify-between mb-3">
+                            <h3 class="text-2xl font-black">94.8%</h3>
+                            <span class="text-rose-400 text-xs font-black flex items-center"><span
+                                    class="material-symbols-outlined text-xs">trending_down</span>-0.5%</span>
+                        </div>
+                        <div class="flex gap-1 h-1.5">
+                            <div class="flex-1 rounded-full" style="background:var(--scenario-color)"></div>
+                            <div class="flex-1 rounded-full" style="background:var(--scenario-color)"></div>
+                            <div class="flex-1 rounded-full" style="background:var(--scenario-color)"></div>
+                            <div class="flex-1 rounded-full bg-white/10"></div>
+                        </div>
+                    </div>
+                    <div class="bg-surface border border-border-dark p-5 rounded-2xl">
+                        <p class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Net Initial Yield</p>
+                        <div class="flex items-end justify-between mb-3">
+                            <h3 class="text-2xl font-black">5.82%</h3>
+                            <span class="text-emerald-400 text-xs font-black flex items-center"><span
+                                    class="material-symbols-outlined text-xs">trending_up</span>+0.12%</span>
+                        </div>
+                        <p class="text-xs text-slate-500">Benchmarked vs MSCI UK</p>
+                    </div>
+                </div>
+
+                <!-- Geographic Concentration Map & Sector Breakdown -->
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+                    <!-- Map -->
+                    <div
+                        class="lg:col-span-2 bg-surface border border-border-dark rounded-2xl overflow-hidden flex flex-col">
+                        <div class="p-5 border-b border-border-dark flex justify-between items-center">
+                            <div class="flex items-center gap-2">
+                                <span class="material-symbols-outlined" style="color:var(--scenario-color)">map</span>
+                                <h3 class="font-bold">Geographic Concentration</h3>
+                            </div>
+                            <div class="flex gap-2">
+                                <button
+                                    class="px-3 py-1 text-xs font-medium rounded-lg bg-white/10 border border-border-dark">City</button>
+                                <button class="px-3 py-1 text-xs font-medium rounded-lg text-white"
+                                    style="background:var(--scenario-color)">Region</button>
+                            </div>
+                        </div>
+                        <div class="relative flex-1 min-h-[300px] bg-white/3">
+                            <div class="absolute inset-0 opacity-10 bg-gradient-to-br from-blue-900 to-slate-900"></div>
+                            <!-- Hotspot London -->
+                            <div class="absolute top-1/4 left-1/3 group cursor-pointer">
+                                <div class="relative flex items-center justify-center">
+                                    <div class="absolute size-12 rounded-full animate-ping opacity-30"
+                                        style="background:var(--scenario-color)"></div>
+                                    <div class="size-6 rounded-full border-4 border-white shadow-lg"
+                                        style="background:var(--scenario-color)"></div>
+                                    <div
+                                        class="hidden group-hover:block absolute top-8 left-0 min-w-40 p-3 bg-surface rounded-xl border border-border-dark shadow-xl z-20">
+                                        <p class="text-xs font-bold mb-1" style="color:var(--scenario-color)">London
+                                            Metro</p>
+                                        <p class="text-sm font-bold">$1.2B (28%)</p>
+                                        <p class="text-[10px] text-slate-400 mt-1">12 Assets • 98.2% Occ</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <!-- Hotspot Central -->
+                            <div class="absolute top-1/2 left-1/2 group cursor-pointer">
+                                <div class="relative flex items-center justify-center">
+                                    <div class="size-4 rounded-full border-2 border-white shadow-lg opacity-60"
+                                        style="background:var(--scenario-color)"></div>
+                                </div>
+                            </div>
+                            <!-- Hotspot CE -->
+                            <div class="absolute bottom-1/4 right-1/4 group cursor-pointer">
+                                <div class="relative flex items-center justify-center">
+                                    <div class="size-8 rounded-full border-2 border-white shadow-lg opacity-80"
+                                        style="background:var(--scenario-color)"></div>
+                                    <div
+                                        class="hidden group-hover:block absolute bottom-10 right-0 min-w-40 p-3 bg-surface rounded-xl border border-border-dark shadow-xl z-20">
+                                        <p class="text-xs font-bold mb-1" style="color:var(--scenario-color)">Central
+                                            Europe</p>
+                                        <p class="text-sm font-bold">$840M (19%)</p>
+                                        <p class="text-[10px] text-slate-400 mt-1">15 Assets • 92.5% Occ</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <!-- Legend -->
+                            <div
+                                class="absolute bottom-4 left-4 bg-surface/90 backdrop-blur p-3 rounded-xl border border-border-dark shadow-lg flex flex-col gap-2">
+                                <p class="text-[10px] font-bold text-slate-500 uppercase tracking-wider">AUM
+                                    Concentration</p>
+                                <div class="flex items-center gap-2">
+                                    <div class="size-3 rounded-full" style="background:var(--scenario-color)"></div>
+                                    <span class="text-xs text-slate-300">&gt; $500M</span>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <div class="size-3 rounded-full opacity-60"
+                                        style="background:var(--scenario-color)"></div><span
+                                        class="text-xs text-slate-300">$100M – $500M</span>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <div class="size-3 rounded-full opacity-30"
+                                        style="background:var(--scenario-color)"></div><span
+                                        class="text-xs text-slate-300">&lt; $100M</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Sector Breakdown -->
+                    <div class="bg-surface border border-border-dark rounded-2xl overflow-hidden flex flex-col">
+                        <div class="p-5 border-b border-border-dark flex justify-between items-center">
+                            <div class="flex items-center gap-2">
+                                <span class="material-symbols-outlined"
+                                    style="color:var(--scenario-color)">pie_chart</span>
+                                <h3 class="font-bold">Sector Breakdown</h3>
+                            </div>
+                        </div>
+                        <div class="flex-1 p-5 flex flex-col justify-center items-center">
+                            <div class="relative size-48">
+                                <svg class="size-full transform -rotate-90" viewBox="0 0 100 100">
+                                    <circle cx="50" cy="50" fill="transparent" r="40" stroke="rgba(255,255,255,0.05)"
+                                        stroke-width="12"></circle>
+                                    <circle cx="50" cy="50" fill="transparent" r="40" stroke="var(--scenario-color)"
+                                        stroke-dasharray="106.8 251.2" stroke-dashoffset="0" stroke-width="12"></circle>
+                                    <circle cx="50" cy="50" fill="transparent" r="40" stroke="rgba(100,116,139,0.6)"
+                                        stroke-dasharray="71.4 251.2" stroke-dashoffset="-106.8" stroke-width="12">
+                                    </circle>
+                                    <circle cx="50" cy="50" fill="transparent" r="40" stroke="rgba(255,255,255,0.15)"
+                                        stroke-dasharray="73 251.2" stroke-dashoffset="-178.2" stroke-width="12">
+                                    </circle>
+                                </svg>
+                                <div class="absolute inset-0 flex flex-col items-center justify-center">
+                                    <span
+                                        class="text-slate-400 text-xs font-medium uppercase tracking-widest">Portfolio</span>
+                                    <span class="text-2xl font-black">100%</span>
+                                </div>
+                            </div>
+                            <div class="mt-6 w-full grid grid-cols-2 gap-3">
+                                <div class="flex items-center gap-2">
+                                    <div class="size-3 rounded" style="background:var(--scenario-color)"></div>
+                                    <div><span class="text-xs text-slate-400 block">Logistics</span><span
+                                            class="text-sm font-bold">42.5%</span></div>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <div class="size-3 rounded bg-slate-500"></div>
+                                    <div><span class="text-xs text-slate-400 block">Retail</span><span
+                                            class="text-sm font-bold">28.4%</span></div>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <div class="size-3 rounded bg-slate-600"></div>
+                                    <div><span class="text-xs text-slate-400 block">Office</span><span
+                                            class="text-sm font-bold">15.2%</span></div>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <div class="size-3 rounded bg-white/15"></div>
+                                    <div><span class="text-xs text-slate-400 block">Others</span><span
+                                            class="text-sm font-bold">13.9%</span></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Top Tenants & Asset Yield Heatmap -->
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 pb-4">
+                    <!-- Top Tenants -->
+                    <div class="bg-surface border border-border-dark rounded-2xl overflow-hidden flex flex-col">
+                        <div class="p-5 border-b border-border-dark flex justify-between items-center">
+                            <div class="flex items-center gap-2">
+                                <span class="material-symbols-outlined"
+                                    style="color:var(--scenario-color)">groups</span>
+                                <h3 class="font-bold">Top Tenants</h3>
+                            </div>
+                            <button class="text-xs font-bold text-accent-baseline hover:underline">Full
+                                Exposure</button>
+                        </div>
+                        <div class="flex-1 overflow-y-auto no-scrollbar p-4 space-y-3">
+                            <div
+                                class="flex items-center justify-between p-3 rounded-xl bg-white/3 border border-transparent hover:border-white/10 transition-all cursor-pointer">
+                                <div class="flex items-center gap-3">
+                                    <div class="size-9 rounded-lg bg-white/10 flex items-center justify-center font-bold text-sm"
+                                        style="color:var(--scenario-color)">AM</div>
+                                    <div>
+                                        <p class="text-sm font-bold">Amazon Logistics</p>
+                                        <p class="text-[10px] text-slate-500">6 Locations • Logistics</p>
+                                    </div>
+                                </div>
+                                <div class="text-right">
+                                    <p class="text-sm font-bold" style="color:var(--scenario-color)">12.4%</p>
+                                    <p class="text-[10px] text-slate-500">Total Rent</p>
+                                </div>
+                            </div>
+                            <div
+                                class="flex items-center justify-between p-3 rounded-xl bg-white/3 border border-transparent hover:border-white/10 transition-all cursor-pointer">
+                                <div class="flex items-center gap-3">
+                                    <div class="size-9 rounded-lg bg-white/10 flex items-center justify-center font-bold text-sm"
+                                        style="color:var(--scenario-color)">GS</div>
+                                    <div>
+                                        <p class="text-sm font-bold">Goldman Sachs</p>
+                                        <p class="text-[10px] text-slate-500">2 Locations • Office</p>
+                                    </div>
+                                </div>
+                                <div class="text-right">
+                                    <p class="text-sm font-bold" style="color:var(--scenario-color)">8.2%</p>
+                                    <p class="text-[10px] text-slate-500">Total Rent</p>
+                                </div>
+                            </div>
+                            <div
+                                class="flex items-center justify-between p-3 rounded-xl bg-white/3 border border-transparent hover:border-white/10 transition-all cursor-pointer">
+                                <div class="flex items-center gap-3">
+                                    <div class="size-9 rounded-lg bg-white/10 flex items-center justify-center font-bold text-sm"
+                                        style="color:var(--scenario-color)">ZT</div>
+                                    <div>
+                                        <p class="text-sm font-bold">Zara (Inditex)</p>
+                                        <p class="text-[10px] text-slate-500">14 Locations • Retail</p>
+                                    </div>
+                                </div>
+                                <div class="text-right">
+                                    <p class="text-sm font-bold" style="color:var(--scenario-color)">6.9%</p>
+                                    <p class="text-[10px] text-slate-500">Total Rent</p>
+                                </div>
+                            </div>
+                            <div
+                                class="flex items-center justify-between p-3 rounded-xl bg-white/3 border border-transparent hover:border-white/10 transition-all cursor-pointer">
+                                <div class="flex items-center gap-3">
+                                    <div class="size-9 rounded-lg bg-white/10 flex items-center justify-center font-bold text-sm"
+                                        style="color:var(--scenario-color)">MS</div>
+                                    <div>
+                                        <p class="text-sm font-bold">Marks & Spencer</p>
+                                        <p class="text-[10px] text-slate-500">8 Locations • Retail</p>
+                                    </div>
+                                </div>
+                                <div class="text-right">
+                                    <p class="text-sm font-bold" style="color:var(--scenario-color)">4.5%</p>
+                                    <p class="text-[10px] text-slate-500">Total Rent</p>
+                                </div>
+                            </div>
+                            <div
+                                class="flex items-center justify-between p-3 rounded-xl bg-white/3 border border-transparent hover:border-white/10 transition-all cursor-pointer">
+                                <div class="flex items-center gap-3">
+                                    <div
+                                        class="size-9 rounded-lg bg-white/10 flex items-center justify-center font-bold text-sm text-rose-400">
+                                        WK</div>
+                                    <div>
+                                        <p class="text-sm font-bold">WeWork</p>
+                                        <p class="text-[10px] text-slate-500">1 Location • Flex Office</p>
+                                    </div>
+                                </div>
+                                <div class="text-right">
+                                    <p class="text-sm font-bold text-rose-400">2.1%</p>
+                                    <p class="text-[10px] text-rose-500">High Risk</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Asset Yield Heatmap -->
+                    <div
+                        class="lg:col-span-2 bg-surface border border-border-dark rounded-2xl overflow-hidden flex flex-col">
+                        <div class="p-5 border-b border-border-dark flex justify-between items-center">
+                            <div class="flex items-center gap-2">
+                                <span class="material-symbols-outlined"
+                                    style="color:var(--scenario-color)">grid_view</span>
+                                <h3 class="font-bold">Asset Yield Heatmap</h3>
+                            </div>
+                            <div class="flex items-center gap-4">
+                                <div class="flex items-center gap-2">
+                                    <span class="text-[10px] font-bold text-slate-500">LOW</span>
+                                    <div class="flex h-2 w-20 rounded-full overflow-hidden">
+                                        <div class="flex-1 opacity-20" style="background:var(--scenario-color)"></div>
+                                        <div class="flex-1 opacity-40" style="background:var(--scenario-color)"></div>
+                                        <div class="flex-1 opacity-60" style="background:var(--scenario-color)"></div>
+                                        <div class="flex-1 opacity-80" style="background:var(--scenario-color)"></div>
+                                        <div class="flex-1" style="background:var(--scenario-color)"></div>
+                                    </div>
+                                    <span class="text-[10px] font-bold text-slate-500">HIGH</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="p-4 grid grid-cols-10 grid-rows-6 gap-1 flex-1">
+                            <!-- Row 1 -->
+                            <div class="heatmap-cell rounded-sm" style="background:var(--scenario-color)"
+                                title="Asset A1: 8.5% Yield"></div>
+                            <div class="heatmap-cell rounded-sm" style="background:var(--scenario-color)"
+                                title="Asset A2: 8.2% Yield"></div>
+                            <div class="heatmap-cell rounded-sm opacity-80" style="background:var(--scenario-color)">
+                            </div>
+                            <div class="heatmap-cell rounded-sm opacity-80" style="background:var(--scenario-color)">
+                            </div>
+                            <div class="heatmap-cell rounded-sm opacity-60" style="background:var(--scenario-color)">
+                            </div>
+                            <div class="heatmap-cell rounded-sm opacity-60" style="background:var(--scenario-color)">
+                            </div>
+                            <div class="heatmap-cell rounded-sm opacity-40" style="background:var(--scenario-color)">
+                            </div>
+                            <div class="heatmap-cell rounded-sm opacity-40" style="background:var(--scenario-color)">
+                            </div>
+                            <div class="heatmap-cell rounded-sm opacity-20" style="background:var(--scenario-color)">
+                            </div>
+                            <div class="heatmap-cell rounded-sm opacity-20" style="background:var(--scenario-color)">
+                            </div>
+                            <!-- Row 2 -->
+                            <div class="heatmap-cell rounded-sm" style="background:var(--scenario-color)"></div>
+                            <div class="heatmap-cell rounded-sm opacity-80" style="background:var(--scenario-color)">
+                            </div>
+                            <div class="heatmap-cell rounded-sm opacity-80" style="background:var(--scenario-color)">
+                            </div>
+                            <div class="heatmap-cell rounded-sm opacity-60" style="background:var(--scenario-color)">
+                            </div>
+                            <div class="heatmap-cell rounded-sm opacity-60" style="background:var(--scenario-color)">
+                            </div>
+                            <div class="heatmap-cell rounded-sm opacity-40" style="background:var(--scenario-color)">
+                            </div>
+                            <div class="heatmap-cell rounded-sm opacity-40" style="background:var(--scenario-color)">
+                            </div>
+                            <div class="heatmap-cell rounded-sm opacity-20" style="background:var(--scenario-color)">
+                            </div>
+                            <div class="heatmap-cell rounded-sm opacity-20" style="background:var(--scenario-color)">
+                            </div>
+                            <div class="heatmap-cell rounded-sm opacity-10" style="background:var(--scenario-color)">
+                            </div>
+                            <!-- Row 3 -->
+                            <div class="heatmap-cell rounded-sm opacity-80" style="background:var(--scenario-color)">
+                            </div>
+                            <div class="heatmap-cell rounded-sm opacity-60" style="background:var(--scenario-color)">
+                            </div>
+                            <div class="heatmap-cell rounded-sm opacity-60" style="background:var(--scenario-color)">
+                            </div>
+                            <div class="heatmap-cell rounded-sm opacity-40" style="background:var(--scenario-color)">
+                            </div>
+                            <div class="heatmap-cell rounded-sm opacity-40" style="background:var(--scenario-color)">
+                            </div>
+                            <div class="heatmap-cell rounded-sm opacity-20" style="background:var(--scenario-color)">
+                            </div>
+                            <div class="heatmap-cell rounded-sm opacity-20" style="background:var(--scenario-color)">
+                            </div>
+                            <div class="heatmap-cell rounded-sm opacity-10" style="background:var(--scenario-color)">
+                            </div>
+                            <div class="heatmap-cell rounded-sm opacity-10" style="background:var(--scenario-color)">
+                            </div>
+                            <div class="heatmap-cell rounded-sm opacity-5" style="background:var(--scenario-color)">
+                            </div>
+                            <!-- Row 4 -->
+                            <div class="heatmap-cell rounded-sm opacity-60" style="background:var(--scenario-color)">
+                            </div>
+                            <div class="heatmap-cell rounded-sm opacity-40" style="background:var(--scenario-color)">
+                            </div>
+                            <div class="heatmap-cell rounded-sm opacity-40" style="background:var(--scenario-color)">
+                            </div>
+                            <div class="heatmap-cell rounded-sm opacity-20" style="background:var(--scenario-color)">
+                            </div>
+                            <div class="heatmap-cell rounded-sm opacity-20" style="background:var(--scenario-color)">
+                            </div>
+                            <div class="heatmap-cell rounded-sm opacity-10" style="background:var(--scenario-color)">
+                            </div>
+                            <div class="heatmap-cell rounded-sm opacity-10" style="background:var(--scenario-color)">
+                            </div>
+                            <div class="heatmap-cell rounded-sm opacity-5" style="background:var(--scenario-color)">
+                            </div>
+                            <div class="heatmap-cell rounded-sm opacity-5" style="background:var(--scenario-color)">
+                            </div>
+                            <div class="heatmap-cell rounded-sm opacity-5" style="background:var(--scenario-color)">
+                            </div>
+                            <!-- Row 5 -->
+                            <div class="heatmap-cell rounded-sm opacity-40" style="background:var(--scenario-color)">
+                            </div>
+                            <div class="heatmap-cell rounded-sm opacity-40" style="background:var(--scenario-color)">
+                            </div>
+                            <div class="heatmap-cell rounded-sm opacity-20" style="background:var(--scenario-color)">
+                            </div>
+                            <div class="heatmap-cell rounded-sm opacity-20" style="background:var(--scenario-color)">
+                            </div>
+                            <div class="heatmap-cell rounded-sm opacity-10" style="background:var(--scenario-color)">
+                            </div>
+                            <div class="heatmap-cell rounded-sm opacity-10" style="background:var(--scenario-color)">
+                            </div>
+                            <div class="heatmap-cell rounded-sm opacity-5" style="background:var(--scenario-color)">
+                            </div>
+                            <div class="heatmap-cell rounded-sm opacity-5" style="background:var(--scenario-color)">
+                            </div>
+                            <div class="heatmap-cell rounded-sm opacity-5" style="background:var(--scenario-color)">
+                            </div>
+                            <div class="heatmap-cell rounded-sm opacity-5" style="background:var(--scenario-color)">
+                            </div>
+                            <!-- Row 6 -->
+                            <div class="heatmap-cell rounded-sm opacity-20" style="background:var(--scenario-color)">
+                            </div>
+                            <div class="heatmap-cell rounded-sm opacity-20" style="background:var(--scenario-color)">
+                            </div>
+                            <div class="heatmap-cell rounded-sm opacity-10" style="background:var(--scenario-color)">
+                            </div>
+                            <div class="heatmap-cell rounded-sm opacity-10" style="background:var(--scenario-color)">
+                            </div>
+                            <div class="heatmap-cell rounded-sm opacity-5" style="background:var(--scenario-color)">
+                            </div>
+                            <div class="heatmap-cell rounded-sm opacity-5" style="background:var(--scenario-color)">
+                            </div>
+                            <div class="heatmap-cell rounded-sm opacity-5" style="background:var(--scenario-color)">
+                            </div>
+                            <div class="heatmap-cell rounded-sm opacity-5" style="background:var(--scenario-color)">
+                            </div>
+                            <div class="heatmap-cell rounded-sm bg-white/3"></div>
+                            <div class="heatmap-cell rounded-sm bg-white/3"></div>
+                        </div>
+                        <div
+                            class="px-5 py-3 border-t border-border-dark flex justify-between text-[10px] text-slate-500 font-bold uppercase tracking-widest">
+                            <span>Cluster: Industrial Prime</span><span>View: Yield vs Value</span><span>N=60
+                                Assets</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Detailed Transactions Table -->
+                <div class="bg-surface border border-border-dark rounded-2xl overflow-hidden pb-4">
+                    <div class="p-5 border-b border-border-dark flex justify-between items-center">
+                        <h3 class="font-bold">Recent Transactions & Risk Flags</h3>
+                    </div>
+                    <table class="w-full text-sm text-left">
+                        <thead class="bg-white/3 border-b border-border-dark">
+                            <tr>
+                                <th class="px-5 py-3.5 text-[10px] font-bold text-slate-500 uppercase tracking-wider">
+                                    Asset Name</th>
+                                <th class="px-5 py-3.5 text-[10px] font-bold text-slate-500 uppercase tracking-wider">
+                                    Location</th>
+                                <th class="px-5 py-3.5 text-[10px] font-bold text-slate-500 uppercase tracking-wider">
+                                    Tenant</th>
+                                <th
+                                    class="px-5 py-3.5 text-[10px] font-bold text-slate-500 uppercase tracking-wider text-center">
+                                    Occ. %</th>
+                                <th
+                                    class="px-5 py-3.5 text-[10px] font-bold text-slate-500 uppercase tracking-wider text-center">
+                                    WALE</th>
+                                <th
+                                    class="px-5 py-3.5 text-[10px] font-bold text-slate-500 uppercase tracking-wider text-right">
+                                    Value (M)</th>
+                                <th
+                                    class="px-5 py-3.5 text-[10px] font-bold text-slate-500 uppercase tracking-wider text-center">
+                                    Risk Score</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-border-dark">
+                            <tr class="hover:bg-white/3">
+                                <td class="px-5 py-3.5 font-semibold">Apex Park North</td>
+                                <td class="px-5 py-3.5 text-slate-400">Manchester, UK</td>
+                                <td class="px-5 py-3.5 text-slate-400">DHL Global</td>
+                                <td class="px-5 py-3.5 text-center">100%</td>
+                                <td class="px-5 py-3.5 text-center text-slate-400">8.5Y</td>
+                                <td class="px-5 py-3.5 text-right font-bold">$142.0</td>
+                                <td class="px-5 py-3.5 text-center"><span
+                                        class="px-2 py-1 bg-emerald-900/30 text-emerald-400 rounded-md text-[10px] font-bold">LOW</span>
+                                </td>
+                            </tr>
+                            <tr class="hover:bg-white/3">
+                                <td class="px-5 py-3.5 font-semibold">Skyline Plaza</td>
+                                <td class="px-5 py-3.5 text-slate-400">Frankfurt, DE</td>
+                                <td class="px-5 py-3.5 text-rose-400 font-medium italic">VACANT (40%)</td>
+                                <td class="px-5 py-3.5 text-center text-rose-400">60%</td>
+                                <td class="px-5 py-3.5 text-center text-slate-400">2.1Y</td>
+                                <td class="px-5 py-3.5 text-right font-bold">$88.5</td>
+                                <td class="px-5 py-3.5 text-center"><span
+                                        class="px-2 py-1 bg-red-900/20 text-red-400 rounded-md text-[10px] font-bold">HIGH</span>
+                                </td>
+                            </tr>
+                            <tr class="hover:bg-white/3">
+                                <td class="px-5 py-3.5 font-semibold">Le Quartier Paris</td>
+                                <td class="px-5 py-3.5 text-slate-400">Paris, FR</td>
+                                <td class="px-5 py-3.5 text-slate-400">LVMH Group</td>
+                                <td class="px-5 py-3.5 text-center">100%</td>
+                                <td class="px-5 py-3.5 text-center text-slate-400">12.0Y</td>
+                                <td class="px-5 py-3.5 text-right font-bold">$315.2</td>
+                                <td class="px-5 py-3.5 text-center"><span
+                                        class="px-2 py-1 bg-emerald-900/30 text-emerald-400 rounded-md text-[10px] font-bold">LOW</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </main>
+        </div>
+
+        <!-- RIGHT CONTEXT PANEL -->
+        <aside id="context-panel" class="bg-surface border-l border-border-dark flex flex-col z-20 overflow-hidden">
+            <div class="panel-inner flex flex-col h-full">
+                <div class="flex items-center justify-between px-5 py-4 border-b border-border-dark shrink-0">
+                    <div>
+                        <p class="text-sm font-bold">Run Context</p>
+                        <p class="text-[10px] text-slate-500 mt-0.5">PARADOX Engine</p>
+                    </div>
+                    <button onclick="toggleContextPanel()"
+                        class="p-1.5 text-slate-400 hover:text-white hover:bg-white/5 rounded-lg">
+                        <span class="material-symbols-outlined text-lg">close</span>
+                    </button>
+                </div>
+                <div class="flex-1 overflow-y-auto no-scrollbar p-5">
+                    <div class="bg-white/3 rounded-xl border border-border-dark divide-y divide-border-dark text-xs">
+                        <div class="flex justify-between px-4 py-2.5"><span class="text-slate-500">Scenario</span><span
+                                id="panel-scenario"
+                                class="font-semibold sp border rounded-full px-2 py-0.5 text-[10px]">Baseline</span>
+                        </div>
+                        <div class="flex justify-between px-4 py-2.5"><span class="text-slate-500">Quarter</span><span
+                                id="panel-quarter" class="text-slate-300">Q1 2026</span></div>
+                        <div class="flex justify-between px-4 py-2.5"><span class="text-slate-500">Status</span><span
+                                class="text-emerald-400 font-semibold flex items-center gap-1"><span
+                                    class="size-1.5 rounded-full bg-emerald-400 inline-block"></span>Complete</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </aside>
+    </div>
+
+    <div id="dropdown-overlay" class="fixed inset-0 z-40 hidden" onclick="closeAllDropdowns()"></div>
+
+    <script>
+        const scenarios = {
+            baseline: { label: 'Baseline', cls: 'scenario-baseline', btn: 'btn-baseline', color: '#3b82f6' },
+            stressed: { label: 'Stressed', cls: 'scenario-stressed', btn: 'btn-stressed', color: '#f59e0b' },
+            accel: { label: 'Accelerated', cls: 'scenario-accel', btn: 'btn-accel', color: '#10b981' },
+        };
+        function setScenario(key) {
+            const s = scenarios[key]; if (!s) return;
+            document.getElementById('app-body').className = document.getElementById('app-body').className.replace(/scenario-\w+/, s.cls);
+            document.getElementById('scenario-badge').textContent = s.label;
+            document.getElementById('panel-scenario').textContent = s.label;
+            document.querySelectorAll('.scenario-btn').forEach(b => { b.classList.remove('bg-white/10', 'text-white'); b.classList.add('text-slate-400'); });
+            const ab = document.getElementById(s.btn); ab.classList.add('bg-white/10', 'text-white'); ab.classList.remove('text-slate-400');
+            document.getElementById('run-btn').style.backgroundColor = s.color;
+            closeAllDropdowns();
+        }
+        function setFund(n) { document.getElementById('fund-label').textContent = n; closeAllDropdowns(); }
+        function setQuarter(q) { document.getElementById('quarter-label').textContent = q; document.getElementById('panel-quarter').textContent = q; closeAllDropdowns(); }
+        function runParadox() {
+            const btn = document.getElementById('run-btn'), icon = document.getElementById('run-icon'), lbl = document.getElementById('run-label');
+            btn.disabled = true; icon.classList.add('spin'); lbl.textContent = 'Running…'; btn.classList.remove('run-pulse');
+            setTimeout(() => { icon.classList.remove('spin'); icon.textContent = 'check_circle'; lbl.textContent = 'Complete'; setTimeout(() => { icon.textContent = 'play_circle'; lbl.textContent = 'Run PARADOX'; btn.disabled = false; btn.classList.add('run-pulse'); }, 2500); }, 3000);
+        }
+        document.getElementById('sidebar-toggle').addEventListener('click', () => {
+            const s = document.getElementById('sidebar'); s.classList.toggle('collapsed');
+            document.getElementById('sidebar-toggle-icon').textContent = s.classList.contains('collapsed') ? 'menu' : 'menu_open';
+        });
+        function toggleContextPanel() { document.getElementById('context-panel').classList.toggle('open'); }
+        function toggleDropdown(id) {
+            const m = document.getElementById(id), ov = document.getElementById('dropdown-overlay'), op = m.classList.contains('open');
+            closeAllDropdowns(); if (!op) { m.classList.add('open'); ov.classList.remove('hidden'); }
+        }
+        function closeAllDropdowns() { document.querySelectorAll('.dropdown-menu').forEach(m => m.classList.remove('open')); document.getElementById('dropdown-overlay').classList.add('hidden'); }
+    </script>
+</body>
+
+</html>

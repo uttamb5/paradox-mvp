@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>PARADOX Portfolio Analysis</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#ec5b13",
+                        "background-light": "#f8f6f6",
+                        "background-dark": "#221610",
+                    },
+                    fontFamily: {
+                        "display": ["Public Sans", "sans-serif"]
+                    },
+                    borderRadius: {"DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px"},
+                },
+            },
+        }
+    </script>
+<style>
+        body {
+            font-family: "Public Sans", sans-serif;
+        }
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: rgba(236, 91, 19, 0.2);
+            border-radius: 10px;
+        }
+        .heatmap-cell:hover {
+            outline: 2px solid #ec5b13;
+            z-index: 10;
+        }
+    </style>
+</head>
+<body class="bg-background-light dark:bg-background-dark text-slate-900 dark:text-slate-100 min-h-screen">
+<div class="relative flex min-h-screen w-full flex-col overflow-x-hidden">
+<!-- Top Navigation -->
+<header class="flex items-center justify-between whitespace-nowrap border-b border-solid border-primary/20 bg-background-light dark:bg-background-dark px-6 py-3 sticky top-0 z-50">
+<div class="flex items-center gap-8">
+<a href="../generated_screen_2/code.html" class="flex items-center gap-4 text-primary">
+<div class="size-8 flex items-center justify-center bg-primary text-white rounded-lg">
+<span class="material-symbols-outlined">analytics</span>
+</div>
+<h2 class="text-slate-900 dark:text-slate-100 text-lg font-bold leading-tight tracking-tight">PARADOX Portfolio</h2>
+</a>
+<label class="flex flex-col min-w-64 !h-10">
+<div class="flex w-full flex-1 items-stretch rounded-xl h-full border border-slate-200 dark:border-primary/20 bg-slate-50 dark:bg-primary/5">
+<div class="text-slate-400 flex items-center justify-center pl-4 rounded-l-xl">
+<span class="material-symbols-outlined text-xl">search</span>
+</div>
+<input class="form-input flex w-full min-w-0 flex-1 border-none bg-transparent focus:outline-0 focus:ring-0 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 text-sm" placeholder="Search assets, tenants, or regions..." value=""/>
+</div>
+</label>
+</div>
+<div class="flex items-center gap-6">
+<nav class="hidden lg:flex items-center gap-8">
+<a class="text-slate-500 dark:text-slate-400 text-sm font-medium hover:text-primary transition-colors" href="../main_dashboard_overview/code.html">Overview</a>
+<a class="text-slate-500 dark:text-slate-400 text-sm font-medium hover:text-primary transition-colors" href="../financial_metrics_dashboard/code.html">Financial Metrics</a>
+<a class="text-primary text-sm font-semibold border-b-2 border-primary pb-1" href="../portfolio_analysis_dashboard/code.html">Portfolio Analysis</a>
+<a class="text-slate-500 dark:text-slate-400 text-sm font-medium hover:text-primary transition-colors" href="../risk_management_dashboard/code.html">Risk Management</a>
+<a class="text-slate-500 dark:text-slate-400 text-sm font-medium hover:text-primary transition-colors" href="../compliance_dashboard/code.html">Compliance</a>
+</nav>
+<div class="h-6 w-px bg-slate-200 dark:bg-primary/20"></div>
+<div class="flex gap-3">
+<button class="flex size-10 cursor-pointer items-center justify-center rounded-xl bg-slate-100 dark:bg-primary/10 text-slate-600 dark:text-slate-300 hover:text-primary">
+<span class="material-symbols-outlined">notifications</span>
+</button>
+<button class="flex size-10 cursor-pointer items-center justify-center rounded-xl bg-slate-100 dark:bg-primary/10 text-slate-600 dark:text-slate-300 hover:text-primary">
+<span class="material-symbols-outlined">settings</span>
+</button>
+<div class="size-10 rounded-full border-2 border-primary p-0.5 overflow-hidden">
+<img class="w-full h-full object-cover rounded-full" data-alt="User profile avatar placeholder" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDJtE8Bj273qNaI_qQAto2Za7xzF59E75WL5LFMb4hUTRQVzl-wfBjwFkGUTmbkGeEyK_b4xpH0SCAptel_Jwhtwr0FQ9cnnJ6b555t7tXFqU4YJpx8oG-JdPG2_Xib7HUOx7Sy4xXOmRatf0HOxPxroVYWV2ojlXnd9ZUaiAMBj7D723k2u25pypwxqrte5kCHuXqKLNceqinPwiKKMNNjkf3Dpy8AS2yCItPOCNV9I2xweSijs4MV2WObHhUUM5T8OzoEUU66rZ8"/>
+</div>
+</div>
+</div>
+</header>
+<main class="flex-1 p-6 space-y-6">
+<!-- KPI Summary -->
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+<div class="rounded-xl p-5 bg-white dark:bg-primary/5 border border-slate-200 dark:border-primary/20 shadow-sm">
+<div class="flex justify-between items-start mb-2">
+<p class="text-slate-500 dark:text-slate-400 text-sm font-medium">Total AUM</p>
+<span class="text-emerald-500 flex items-center text-xs font-bold"><span class="material-symbols-outlined text-xs mr-0.5">trending_up</span>+2.4%</span>
+</div>
+<p class="text-2xl font-bold text-slate-900 dark:text-slate-100">$4,284.1M</p>
+<div class="mt-4 h-1.5 w-full bg-slate-100 dark:bg-primary/10 rounded-full overflow-hidden">
+<div class="h-full bg-primary" style="width: 72%"></div>
+</div>
+</div>
+<div class="rounded-xl p-5 bg-white dark:bg-primary/5 border border-slate-200 dark:border-primary/20 shadow-sm">
+<div class="flex justify-between items-start mb-2">
+<p class="text-slate-500 dark:text-slate-400 text-sm font-medium">Portfolio WALE</p>
+<span class="text-primary flex items-center text-xs font-bold">Stable</span>
+</div>
+<p class="text-2xl font-bold text-slate-900 dark:text-slate-100">7.2 Years</p>
+<p class="mt-4 text-xs text-slate-400 font-normal">Target: 8.0 Years</p>
+</div>
+<div class="rounded-xl p-5 bg-white dark:bg-primary/5 border border-slate-200 dark:border-primary/20 shadow-sm">
+<div class="flex justify-between items-start mb-2">
+<p class="text-slate-500 dark:text-slate-400 text-sm font-medium">Occupancy Rate</p>
+<span class="text-rose-500 flex items-center text-xs font-bold"><span class="material-symbols-outlined text-xs mr-0.5">trending_down</span>-0.5%</span>
+</div>
+<p class="text-2xl font-bold text-slate-900 dark:text-slate-100">94.8%</p>
+<div class="mt-4 flex gap-1 h-1.5">
+<div class="flex-1 bg-primary rounded-full"></div>
+<div class="flex-1 bg-primary rounded-full"></div>
+<div class="flex-1 bg-primary rounded-full"></div>
+<div class="flex-1 bg-slate-200 dark:bg-primary/10 rounded-full"></div>
+</div>
+</div>
+<div class="rounded-xl p-5 bg-white dark:bg-primary/5 border border-slate-200 dark:border-primary/20 shadow-sm">
+<div class="flex justify-between items-start mb-2">
+<p class="text-slate-500 dark:text-slate-400 text-sm font-medium">Net Initial Yield</p>
+<span class="text-emerald-500 flex items-center text-xs font-bold"><span class="material-symbols-outlined text-xs mr-0.5">trending_up</span>+0.12%</span>
+</div>
+<p class="text-2xl font-bold text-slate-900 dark:text-slate-100">5.82%</p>
+<p class="mt-4 text-xs text-slate-400 font-normal">Benchmarked vs MSCI UK</p>
+</div>
+</div>
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+<!-- Geographic Concentration Map -->
+<div class="lg:col-span-2 flex flex-col rounded-xl border border-slate-200 dark:border-primary/20 bg-white dark:bg-primary/5 shadow-sm overflow-hidden">
+<div class="p-4 border-b border-slate-200 dark:border-primary/20 flex justify-between items-center bg-slate-50/50 dark:bg-transparent">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary">map</span>
+<h3 class="font-bold text-slate-900 dark:text-slate-100">Geographic Concentration</h3>
+</div>
+<div class="flex gap-2">
+<button class="px-3 py-1 text-xs font-medium rounded-lg bg-white dark:bg-background-dark border border-slate-200 dark:border-primary/30">City</button>
+<button class="px-3 py-1 text-xs font-medium rounded-lg bg-primary text-white">Region</button>
+</div>
+</div>
+<div class="relative h-[450px] w-full bg-slate-100 dark:bg-background-dark/50">
+<div class="absolute inset-0 grayscale opacity-40 dark:opacity-20 bg-cover bg-center" data-alt="Detailed topographical map showing asset locations" data-location="Europe" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuCLZdh9pZr_1gVOk-eISBLpxV60gJHnlKasd2bkJQfHaYnnpC696EjwGRGTFFMi2UxGHE9IG1BVzJs9SQyP6oU0zxQEEoeFjZqrHprIoqm6z38ZSUCQI3Iqj0z_EQmaLYYLOrCejHNeCiA1qx9ICbq6aVX7Rc8HwdKT5QTunNtxgtuCLHB3AtxiyvHulod4FgMXlEtPxlnZ8PLF-TDYo78vw_qBUZKjY4papbw-5xlgfkw3dnoTRmcqLsOBkTxRcSTt2Jbq5CJmlEc')"></div>
+<!-- Mock Map Hotspots -->
+<div class="absolute top-1/4 left-1/3 group cursor-pointer">
+<div class="relative flex items-center justify-center">
+<div class="absolute size-12 rounded-full bg-primary/20 animate-ping"></div>
+<div class="size-6 rounded-full bg-primary border-4 border-white dark:border-background-dark shadow-lg"></div>
+<div class="hidden group-hover:block absolute top-8 left-0 min-w-40 p-3 bg-white dark:bg-background-dark rounded-xl border border-primary/20 shadow-xl z-20">
+<p class="text-xs font-bold text-primary mb-1">London Metro</p>
+<p class="text-sm font-bold text-slate-900 dark:text-slate-100">$1.2B (28%)</p>
+<p class="text-[10px] text-slate-400 mt-1">12 Assets • 98.2% Occ</p>
+</div>
+</div>
+</div>
+<div class="absolute top-1/2 left-1/2 group cursor-pointer">
+<div class="relative flex items-center justify-center">
+<div class="size-4 rounded-full bg-primary/60 border-2 border-white dark:border-background-dark shadow-lg"></div>
+</div>
+</div>
+<div class="absolute bottom-1/4 right-1/4 group cursor-pointer">
+<div class="relative flex items-center justify-center">
+<div class="size-8 rounded-full bg-primary/80 border-2 border-white dark:border-background-dark shadow-lg"></div>
+<div class="hidden group-hover:block absolute bottom-10 right-0 min-w-40 p-3 bg-white dark:bg-background-dark rounded-xl border border-primary/20 shadow-xl z-20">
+<p class="text-xs font-bold text-primary mb-1">Central Europe</p>
+<p class="text-sm font-bold text-slate-900 dark:text-slate-100">$840M (19%)</p>
+<p class="text-[10px] text-slate-400 mt-1">15 Assets • 92.5% Occ</p>
+</div>
+</div>
+</div>
+<!-- Map Legend -->
+<div class="absolute bottom-4 left-4 bg-white/90 dark:bg-background-dark/90 backdrop-blur p-4 rounded-xl border border-slate-200 dark:border-primary/20 shadow-lg flex flex-col gap-3">
+<p class="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">AUM Concentration</p>
+<div class="flex items-center gap-2">
+<div class="size-3 rounded-full bg-primary"></div>
+<span class="text-xs font-medium text-slate-700 dark:text-slate-300">&gt; $500M</span>
+</div>
+<div class="flex items-center gap-2">
+<div class="size-3 rounded-full bg-primary/60"></div>
+<span class="text-xs font-medium text-slate-700 dark:text-slate-300">$100M - $500M</span>
+</div>
+<div class="flex items-center gap-2">
+<div class="size-3 rounded-full bg-primary/30"></div>
+<span class="text-xs font-medium text-slate-700 dark:text-slate-300">&lt; $100M</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Sector Concentration Donut -->
+<div class="flex flex-col rounded-xl border border-slate-200 dark:border-primary/20 bg-white dark:bg-primary/5 shadow-sm overflow-hidden">
+<div class="p-4 border-b border-slate-200 dark:border-primary/20 flex justify-between items-center bg-slate-50/50 dark:bg-transparent">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary">pie_chart</span>
+<h3 class="font-bold text-slate-900 dark:text-slate-100">Sector Breakdown</h3>
+</div>
+<span class="material-symbols-outlined text-slate-400 cursor-pointer hover:text-primary">more_vert</span>
+</div>
+<div class="flex-1 p-6 flex flex-col justify-center items-center">
+<div class="relative size-60">
+<!-- Mock SVG Donut -->
+<svg class="size-full transform -rotate-90" viewbox="0 0 100 100">
+<circle class="text-slate-100 dark:text-primary/5" cx="50" cy="50" fill="transparent" r="40" stroke="currentColor" stroke-width="12"></circle>
+<circle cx="50" cy="50" fill="transparent" r="40" stroke="#ec5b13" stroke-dasharray="251.2" stroke-dashoffset="100.48" stroke-width="12"></circle>
+<circle cx="50" cy="50" fill="transparent" r="40" stroke="#ff8c42" stroke-dasharray="251.2" stroke-dashoffset="200.96" stroke-width="12"></circle>
+<circle cx="50" cy="50" fill="transparent" r="40" stroke="#f2a65a" stroke-dasharray="251.2" stroke-dashoffset="238.64" stroke-width="12"></circle>
+</svg>
+<div class="absolute inset-0 flex flex-col items-center justify-center">
+<span class="text-slate-400 text-xs font-medium uppercase tracking-widest">Portfolio</span>
+<span class="text-2xl font-black text-slate-900 dark:text-slate-100">100%</span>
+</div>
+</div>
+<div class="mt-8 w-full grid grid-cols-2 gap-4">
+<div class="flex items-center gap-2">
+<div class="size-3 rounded bg-[#ec5b13]"></div>
+<div class="flex flex-col">
+<span class="text-xs font-medium text-slate-500 dark:text-slate-400">Logistics</span>
+<span class="text-sm font-bold text-slate-900 dark:text-slate-100">42.5%</span>
+</div>
+</div>
+<div class="flex items-center gap-2">
+<div class="size-3 rounded bg-[#ff8c42]"></div>
+<div class="flex flex-col">
+<span class="text-xs font-medium text-slate-500 dark:text-slate-400">Retail</span>
+<span class="text-sm font-bold text-slate-900 dark:text-slate-100">28.4%</span>
+</div>
+</div>
+<div class="flex items-center gap-2">
+<div class="size-3 rounded bg-[#f2a65a]"></div>
+<div class="flex flex-col">
+<span class="text-xs font-medium text-slate-500 dark:text-slate-400">Office</span>
+<span class="text-sm font-bold text-slate-900 dark:text-slate-100">15.2%</span>
+</div>
+</div>
+<div class="flex items-center gap-2">
+<div class="size-3 rounded bg-slate-300 dark:bg-slate-600"></div>
+<div class="flex flex-col">
+<span class="text-xs font-medium text-slate-500 dark:text-slate-400">Others</span>
+<span class="text-sm font-bold text-slate-900 dark:text-slate-100">13.9%</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+<!-- Top Tenant Concentration List -->
+<div class="flex flex-col rounded-xl border border-slate-200 dark:border-primary/20 bg-white dark:bg-primary/5 shadow-sm overflow-hidden">
+<div class="p-4 border-b border-slate-200 dark:border-primary/20 flex justify-between items-center bg-slate-50/50 dark:bg-transparent">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary">groups</span>
+<h3 class="font-bold text-slate-900 dark:text-slate-100">Top Tenants</h3>
+</div>
+<button class="text-xs font-semibold text-primary hover:underline">Full Exposure</button>
+</div>
+<div class="p-4 flex-1 custom-scrollbar overflow-y-auto max-h-[400px] space-y-4">
+<!-- Tenant Item -->
+<div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 dark:bg-primary/5 border border-transparent hover:border-primary/30 transition-all cursor-pointer">
+<div class="flex items-center gap-3">
+<div class="size-10 rounded-lg bg-white dark:bg-background-dark flex items-center justify-center font-bold text-primary shadow-sm">AM</div>
+<div>
+<p class="text-sm font-bold text-slate-900 dark:text-slate-100">Amazon Logistics</p>
+<p class="text-[10px] text-slate-500">6 Locations • Logistics</p>
+</div>
+</div>
+<div class="text-right">
+<p class="text-sm font-bold text-primary">12.4%</p>
+<p class="text-[10px] text-slate-400">Total Rent</p>
+</div>
+</div>
+<div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 dark:bg-primary/5 border border-transparent hover:border-primary/30 transition-all cursor-pointer">
+<div class="flex items-center gap-3">
+<div class="size-10 rounded-lg bg-white dark:bg-background-dark flex items-center justify-center font-bold text-primary shadow-sm">GS</div>
+<div>
+<p class="text-sm font-bold text-slate-900 dark:text-slate-100">Goldman Sachs</p>
+<p class="text-[10px] text-slate-500">2 Locations • Office</p>
+</div>
+</div>
+<div class="text-right">
+<p class="text-sm font-bold text-primary">8.2%</p>
+<p class="text-[10px] text-slate-400">Total Rent</p>
+</div>
+</div>
+<div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 dark:bg-primary/5 border border-transparent hover:border-primary/30 transition-all cursor-pointer">
+<div class="flex items-center gap-3">
+<div class="size-10 rounded-lg bg-white dark:bg-background-dark flex items-center justify-center font-bold text-primary shadow-sm">ZT</div>
+<div>
+<p class="text-sm font-bold text-slate-900 dark:text-slate-100">Zara (Inditex)</p>
+<p class="text-[10px] text-slate-500">14 Locations • Retail</p>
+</div>
+</div>
+<div class="text-right">
+<p class="text-sm font-bold text-primary">6.9%</p>
+<p class="text-[10px] text-slate-400">Total Rent</p>
+</div>
+</div>
+<div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 dark:bg-primary/5 border border-transparent hover:border-primary/30 transition-all cursor-pointer">
+<div class="flex items-center gap-3">
+<div class="size-10 rounded-lg bg-white dark:bg-background-dark flex items-center justify-center font-bold text-primary shadow-sm">MS</div>
+<div>
+<p class="text-sm font-bold text-slate-900 dark:text-slate-100">Marks &amp; Spencer</p>
+<p class="text-[10px] text-slate-500">8 Locations • Retail</p>
+</div>
+</div>
+<div class="text-right">
+<p class="text-sm font-bold text-primary">4.5%</p>
+<p class="text-[10px] text-slate-400">Total Rent</p>
+</div>
+</div>
+<div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 dark:bg-primary/5 border border-transparent hover:border-primary/30 transition-all cursor-pointer">
+<div class="flex items-center gap-3">
+<div class="size-10 rounded-lg bg-white dark:bg-background-dark flex items-center justify-center font-bold text-primary shadow-sm">WK</div>
+<div>
+<p class="text-sm font-bold text-slate-900 dark:text-slate-100">WeWork</p>
+<p class="text-[10px] text-slate-500">1 Location • Flex Office</p>
+</div>
+</div>
+<div class="text-right text-rose-500">
+<p class="text-sm font-bold">2.1%</p>
+<p class="text-[10px]">High Risk</p>
+</div>
+</div>
+</div>
+</div>
+<!-- Asset Performance Heatmap (Expanded View) -->
+<div class="lg:col-span-2 flex flex-col rounded-xl border border-slate-200 dark:border-primary/20 bg-white dark:bg-primary/5 shadow-sm overflow-hidden">
+<div class="p-4 border-b border-slate-200 dark:border-primary/20 flex justify-between items-center bg-slate-50/50 dark:bg-transparent">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary">grid_view</span>
+<h3 class="font-bold text-slate-900 dark:text-slate-100">Asset Yield Heatmap</h3>
+</div>
+<div class="flex items-center gap-4">
+<div class="flex items-center gap-2">
+<span class="text-[10px] font-bold text-slate-400">LOW</span>
+<div class="flex h-2 w-24 rounded-full overflow-hidden">
+<div class="flex-1 bg-primary/20"></div>
+<div class="flex-1 bg-primary/40"></div>
+<div class="flex-1 bg-primary/60"></div>
+<div class="flex-1 bg-primary/80"></div>
+<div class="flex-1 bg-primary"></div>
+</div>
+<span class="text-[10px] font-bold text-slate-400">HIGH</span>
+</div>
+<button class="flex items-center text-xs font-semibold text-primary">
+<span class="material-symbols-outlined text-sm mr-1">download</span> Export
+                            </button>
+</div>
+</div>
+<div class="p-4 grid grid-cols-10 grid-rows-6 gap-1 h-[350px]">
+<!-- Generating a series of boxes for the heatmap -->
+<!-- Row 1 -->
+<div class="heatmap-cell bg-primary rounded-sm transition-all" title="Asset A1: 8.5% Yield"></div>
+<div class="heatmap-cell bg-primary rounded-sm transition-all" title="Asset A2: 8.2% Yield"></div>
+<div class="heatmap-cell bg-primary/80 rounded-sm transition-all"></div>
+<div class="heatmap-cell bg-primary/80 rounded-sm transition-all"></div>
+<div class="heatmap-cell bg-primary/60 rounded-sm transition-all"></div>
+<div class="heatmap-cell bg-primary/60 rounded-sm transition-all"></div>
+<div class="heatmap-cell bg-primary/40 rounded-sm transition-all"></div>
+<div class="heatmap-cell bg-primary/40 rounded-sm transition-all"></div>
+<div class="heatmap-cell bg-primary/20 rounded-sm transition-all"></div>
+<div class="heatmap-cell bg-primary/20 rounded-sm transition-all"></div>
+<!-- Row 2 -->
+<div class="heatmap-cell bg-primary rounded-sm transition-all"></div>
+<div class="heatmap-cell bg-primary/80 rounded-sm transition-all"></div>
+<div class="heatmap-cell bg-primary/80 rounded-sm transition-all"></div>
+<div class="heatmap-cell bg-primary/60 rounded-sm transition-all"></div>
+<div class="heatmap-cell bg-primary/60 rounded-sm transition-all"></div>
+<div class="heatmap-cell bg-primary/40 rounded-sm transition-all"></div>
+<div class="heatmap-cell bg-primary/40 rounded-sm transition-all"></div>
+<div class="heatmap-cell bg-primary/20 rounded-sm transition-all"></div>
+<div class="heatmap-cell bg-primary/20 rounded-sm transition-all"></div>
+<div class="heatmap-cell bg-primary/10 rounded-sm transition-all"></div>
+<!-- Fill rest with a pattern for demonstration -->
+<div class="heatmap-cell bg-primary/80 rounded-sm transition-all"></div>
+<div class="heatmap-cell bg-primary/60 rounded-sm transition-all"></div>
+<div class="heatmap-cell bg-primary/60 rounded-sm transition-all"></div>
+<div class="heatmap-cell bg-primary/40 rounded-sm transition-all"></div>
+<div class="heatmap-cell bg-primary/40 rounded-sm transition-all"></div>
+<div class="heatmap-cell bg-primary/20 rounded-sm transition-all"></div>
+<div class="heatmap-cell bg-primary/20 rounded-sm transition-all"></div>
+<div class="heatmap-cell bg-primary/10 rounded-sm transition-all"></div>
+<div class="heatmap-cell bg-primary/10 rounded-sm transition-all"></div>
+<div class="heatmap-cell bg-primary/10 rounded-sm transition-all"></div>
+<div class="heatmap-cell bg-primary/60 rounded-sm transition-all"></div>
+<div class="heatmap-cell bg-primary/40 rounded-sm transition-all"></div>
+<div class="heatmap-cell bg-primary/40 rounded-sm transition-all"></div>
+<div class="heatmap-cell bg-primary/20 rounded-sm transition-all"></div>
+<div class="heatmap-cell bg-primary/20 rounded-sm transition-all"></div>
+<div class="heatmap-cell bg-primary/10 rounded-sm transition-all"></div>
+<div class="heatmap-cell bg-primary/10 rounded-sm transition-all"></div>
+<div class="heatmap-cell bg-primary/10 rounded-sm transition-all"></div>
+<div class="heatmap-cell bg-primary/5 rounded-sm transition-all"></div>
+<div class="heatmap-cell bg-primary/5 rounded-sm transition-all"></div>
+<div class="heatmap-cell bg-primary/40 rounded-sm transition-all"></div>
+<div class="heatmap-cell bg-primary/40 rounded-sm transition-all"></div>
+<div class="heatmap-cell bg-primary/20 rounded-sm transition-all"></div>
+<div class="heatmap-cell bg-primary/20 rounded-sm transition-all"></div>
+<div class="heatmap-cell bg-primary/10 rounded-sm transition-all"></div>
+<div class="heatmap-cell bg-primary/10 rounded-sm transition-all"></div>
+<div class="heatmap-cell bg-primary/5 rounded-sm transition-all"></div>
+<div class="heatmap-cell bg-primary/5 rounded-sm transition-all"></div>
+<div class="heatmap-cell bg-primary/5 rounded-sm transition-all"></div>
+<div class="heatmap-cell bg-primary/5 rounded-sm transition-all"></div>
+<div class="heatmap-cell bg-primary/20 rounded-sm transition-all"></div>
+<div class="heatmap-cell bg-primary/20 rounded-sm transition-all"></div>
+<div class="heatmap-cell bg-primary/10 rounded-sm transition-all"></div>
+<div class="heatmap-cell bg-primary/10 rounded-sm transition-all"></div>
+<div class="heatmap-cell bg-primary/5 rounded-sm transition-all"></div>
+<div class="heatmap-cell bg-primary/5 rounded-sm transition-all"></div>
+<div class="heatmap-cell bg-primary/5 rounded-sm transition-all"></div>
+<div class="heatmap-cell bg-primary/5 rounded-sm transition-all"></div>
+<div class="heatmap-cell bg-primary/5 rounded-sm transition-all"></div>
+<div class="heatmap-cell bg-primary/5 rounded-sm transition-all"></div>
+</div>
+<div class="p-4 bg-slate-50 dark:bg-transparent border-t border-slate-200 dark:border-primary/20 flex justify-between text-[10px] text-slate-500 font-bold uppercase tracking-widest">
+<span>Cluster: Industrial Prime</span>
+<span>View: Yield vs Value</span>
+<span>N=60 Assets</span>
+</div>
+</div>
+</div>
+<!-- Detailed Table Section -->
+<div class="rounded-xl border border-slate-200 dark:border-primary/20 bg-white dark:bg-primary/5 shadow-sm overflow-hidden">
+<div class="p-4 border-b border-slate-200 dark:border-primary/20 flex justify-between items-center">
+<h3 class="font-bold text-slate-900 dark:text-slate-100">Recent Transactions &amp; Risk Flags</h3>
+<div class="flex gap-2">
+<div class="relative">
+<input class="pl-8 pr-4 py-1.5 text-xs bg-slate-50 dark:bg-primary/5 border border-slate-200 dark:border-primary/20 rounded-lg focus:ring-primary focus:border-primary" placeholder="Filter table..." type="text"/>
+<span class="material-symbols-outlined absolute left-2 top-1.5 text-sm text-slate-400">filter_list</span>
+</div>
+</div>
+</div>
+<div class="overflow-x-auto">
+<table class="w-full text-sm text-left">
+<thead class="bg-slate-50 dark:bg-primary/10 text-slate-500 dark:text-slate-400 text-xs uppercase font-bold">
+<tr>
+<th class="px-6 py-3">Asset Name</th>
+<th class="px-6 py-3">Location</th>
+<th class="px-6 py-3">Tenant</th>
+<th class="px-6 py-3 text-center">Occ. %</th>
+<th class="px-6 py-3 text-center">WALE</th>
+<th class="px-6 py-3 text-right">Value (M)</th>
+<th class="px-6 py-3 text-center">Risk Score</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-slate-100 dark:divide-primary/10">
+<tr class="hover:bg-slate-50 dark:hover:bg-primary/5 transition-colors">
+<td class="px-6 py-4 font-semibold text-slate-900 dark:text-slate-100">Apex Park North</td>
+<td class="px-6 py-4">Manchester, UK</td>
+<td class="px-6 py-4">DHL Global</td>
+<td class="px-6 py-4 text-center">100%</td>
+<td class="px-6 py-4 text-center">8.5Y</td>
+<td class="px-6 py-4 text-right">$142.0</td>
+<td class="px-6 py-4 text-center">
+<span class="px-2 py-1 bg-emerald-100 dark:bg-emerald-900/30 text-emerald-600 dark:text-emerald-400 rounded-md text-[10px] font-bold">LOW</span>
+</td>
+</tr>
+<tr class="hover:bg-slate-50 dark:hover:bg-primary/5 transition-colors">
+<td class="px-6 py-4 font-semibold text-slate-900 dark:text-slate-100">Skyline Plaza</td>
+<td class="px-6 py-4">Frankfurt, DE</td>
+<td class="px-6 py-4 text-rose-500 font-medium italic">VACANT (40%)</td>
+<td class="px-6 py-4 text-center text-rose-500">60%</td>
+<td class="px-6 py-4 text-center">2.1Y</td>
+<td class="px-6 py-4 text-right">$88.5</td>
+<td class="px-6 py-4 text-center">
+<span class="px-2 py-1 bg-rose-100 dark:bg-rose-900/30 text-rose-600 dark:text-rose-400 rounded-md text-[10px] font-bold">HIGH</span>
+</td>
+</tr>
+<tr class="hover:bg-slate-50 dark:hover:bg-primary/5 transition-colors">
+<td class="px-6 py-4 font-semibold text-slate-900 dark:text-slate-100">Le Quartier Paris</td>
+<td class="px-6 py-4">Paris, FR</td>
+<td class="px-6 py-4">LVMH Group</td>
+<td class="px-6 py-4 text-center">100%</td>
+<td class="px-6 py-4 text-center">12.0Y</td>
+<td class="px-6 py-4 text-right">$315.2</td>
+<td class="px-6 py-4 text-center">
+<span class="px-2 py-1 bg-emerald-100 dark:bg-emerald-900/30 text-emerald-600 dark:text-emerald-400 rounded-md text-[10px] font-bold">LOW</span>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</main>
+<footer class="mt-auto p-6 text-center text-slate-400 text-xs font-medium border-t border-slate-200 dark:border-primary/10">
+<p>© 2024 PARADOX Portfolio Management System. All Rights Reserved. Confidential Data.</p>
+</footer>
+</div>
+</body></html>

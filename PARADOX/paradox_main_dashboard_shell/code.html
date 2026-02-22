@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>PARADOX - Main Dashboard Shell</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#0f49bd",
+                        "background-light": "#f6f6f8",
+                        "background-dark": "#101622",
+                    },
+                    fontFamily: {
+                        "display": ["Inter", "sans-serif"]
+                    },
+                    borderRadius: {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                },
+            },
+        }
+    </script>
+<style>
+        body { font-family: 'Inter', sans-serif; }
+        .sidebar-active { border-left: 4px solid #0f49bd; background-color: rgba(15, 73, 189, 0.05); }
+        .custom-scrollbar::-webkit-scrollbar { width: 6px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #e2e8f0; border-radius: 10px; }
+    </style>
+</head>
+<body class="bg-background-light dark:bg-background-dark text-slate-900 dark:text-slate-100 font-display min-h-screen flex flex-col">
+<!-- Header Bar -->
+<header class="sticky top-0 z-50 w-full bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 h-16 flex items-center justify-between px-6">
+<!-- Left: Logo & FIBRA Selector -->
+<div class="flex items-center gap-6">
+<a href="../generated_screen_2/code.html" class="flex items-center gap-2">
+<div class="bg-primary p-1 rounded text-white flex items-center justify-center">
+<span class="material-symbols-outlined text-xl">account_tree</span>
+</div>
+<h1 class="font-bold text-xl tracking-tight text-slate-900 dark:text-white">PARADOX</h1>
+</a>
+<div class="h-6 w-px bg-slate-200 dark:bg-slate-700"></div>
+<div class="relative group cursor-pointer flex items-center gap-2 text-sm font-medium hover:text-primary transition-colors">
+<span class="text-slate-500 dark:text-slate-400">FIBRA One</span>
+<span class="material-symbols-outlined text-lg">expand_more</span>
+</div>
+</div>
+<!-- Center: Global Controls -->
+<div class="flex items-center gap-8">
+<!-- Scenario Toggle -->
+<div class="flex items-center bg-slate-100 dark:bg-slate-800 p-1 rounded-lg">
+<button class="px-4 py-1.5 text-xs font-semibold rounded-md bg-white dark:bg-slate-700 shadow-sm text-primary">Baseline</button>
+<button class="px-4 py-1.5 text-xs font-semibold text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 transition-colors">Stressed</button>
+<button class="px-4 py-1.5 text-xs font-semibold text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 transition-colors">Accelerated</button>
+</div>
+<div class="flex items-center gap-4 border-l border-slate-200 dark:border-slate-700 pl-8">
+<div class="flex items-center gap-2 text-sm">
+<span class="material-symbols-outlined text-slate-400 text-lg">calendar_today</span>
+<span class="font-semibold">Q3 2024</span>
+<span class="material-symbols-outlined text-lg text-slate-400">expand_more</span>
+</div>
+<div class="text-[10px] uppercase tracking-wider text-slate-400 font-bold bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded">
+                    Last run: 5 mins ago
+                </div>
+</div>
+</div>
+<!-- Right: Profile & Actions -->
+<div class="flex items-center gap-4">
+<div class="flex items-center gap-2 bg-slate-100 dark:bg-slate-800 rounded-lg p-1">
+<button class="px-3 py-1.5 text-xs font-bold text-slate-700 dark:text-slate-300">EN</button>
+<div class="w-px h-3 bg-slate-300 dark:bg-slate-600"></div>
+<button class="px-3 py-1.5 text-xs font-bold text-slate-400">ES</button>
+</div>
+<button class="bg-primary hover:bg-primary/90 text-white px-5 py-2 rounded-lg text-sm font-bold flex items-center gap-2 transition-all">
+<span class="material-symbols-outlined text-lg">play_arrow</span>
+                Run PARADOX
+            </button>
+<div class="h-8 w-px bg-slate-200 dark:bg-slate-700 mx-2"></div>
+<div class="flex items-center gap-3 cursor-pointer group">
+<div class="text-right hidden sm:block">
+<p class="text-sm font-semibold text-slate-900 dark:text-white leading-none">Alex Jensen</p>
+<p class="text-[11px] text-slate-500 dark:text-slate-400">Portfolio Manager</p>
+</div>
+<div class="h-9 w-9 rounded-full bg-slate-200 dark:bg-slate-700 border-2 border-white dark:border-slate-900 shadow-sm overflow-hidden">
+<img class="w-full h-full object-cover" data-alt="User profile avatar of Alex Jensen" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBnrvcVfhV5Nfj8s_6BQbMV6vlCWvJUpz1wZdhnYcRFxV8D1ZNAYGggpf7k_jD_B1is7jaD2RwR-LN49I6gimPqUfli8FnEi-W1cFNvZj-Ms-rCl5QHuD7E0zNkRM3eSOj0_c5fRX7-h26bmiiUNqzxgPyomTliHqEryPiTB6tshPedOL3KwT6M_y_5uQYyE-2zPTc1_014ZdA5SmYq0kwnNdeJGBrRl8u34nrB5P5HWLJr2keF9D8KovEi950OUqkysWbXpJJDqgc"/>
+</div>
+</div>
+<button class="material-symbols-outlined p-2 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition-colors text-slate-500">
+                menu
+            </button>
+</div>
+</header>
+<div class="flex flex-1 overflow-hidden">
+<!-- Left Navigation Rail -->
+<aside class="w-64 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 flex flex-col justify-between py-6">
+<nav class="space-y-1">
+<a class="flex items-center gap-3 px-6 py-3 sidebar-active text-primary" href="../main_dashboard_overview/code.html">
+<span class="material-symbols-outlined text-xl">dashboard</span>
+<span class="text-sm font-semibold">Overview</span>
+</a>
+<a class="flex items-center gap-3 px-6 py-3 text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800/50 hover:text-slate-900 dark:hover:text-white transition-all" href="../financial_metrics_dashboard/code.html">
+<span class="material-symbols-outlined text-xl">analytics</span>
+<span class="text-sm font-medium">Financial Metrics</span>
+</a>
+<a class="flex items-center gap-3 px-6 py-3 text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800/50 hover:text-slate-900 dark:hover:text-white transition-all" href="../portfolio_analysis_dashboard/code.html">
+<span class="material-symbols-outlined text-xl">pie_chart</span>
+<span class="text-sm font-medium">Portfolio analysis</span>
+</a>
+<a class="flex items-center gap-3 px-6 py-3 text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800/50 hover:text-slate-900 dark:hover:text-white transition-all" href="../risk_management_dashboard/code.html">
+<span class="material-symbols-outlined text-xl">security</span>
+<span class="text-sm font-medium">Risk Management</span>
+</a>
+<a class="flex items-center gap-3 px-6 py-3 text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800/50 hover:text-slate-900 dark:hover:text-white transition-all" href="../compliance_dashboard/code.html">
+<span class="material-symbols-outlined text-xl">verified_user</span>
+<span class="text-sm font-medium">Compliance</span>
+</a>
+</nav>
+<div class="px-6 space-y-4">
+<div class="p-4 bg-primary/5 dark:bg-primary/10 rounded-xl border border-primary/10">
+<p class="text-[11px] text-primary font-bold uppercase tracking-widest mb-1">Status</p>
+<div class="flex items-center gap-2 text-primary font-semibold text-xs">
+<span class="w-2 h-2 rounded-full bg-primary animate-pulse"></span>
+                        System Ready
+                    </div>
+</div>
+<div class="flex items-center gap-2 text-slate-400 dark:text-slate-500">
+<span class="material-symbols-outlined text-sm">schedule</span>
+<p class="text-[10px] font-medium leading-tight">Last updated:<br/>Oct 12, 10:45 AM</p>
+</div>
+</div>
+</aside>
+<!-- Main Content Area -->
+<main class="flex-1 overflow-y-auto custom-scrollbar p-6">
+<div class="max-w-7xl mx-auto space-y-6">
+<!-- Header Title -->
+<div class="flex justify-between items-end mb-2">
+<div>
+<h2 class="text-2xl font-bold text-slate-900 dark:text-white">Portfolio Overview</h2>
+<p class="text-slate-500 dark:text-slate-400 text-sm">Key performance indicators for FIBRA One assets.</p>
+</div>
+<div class="flex gap-2">
+<button class="p-2 border border-slate-200 dark:border-slate-700 rounded-lg hover:bg-white dark:hover:bg-slate-800 transition-colors">
+<span class="material-symbols-outlined text-lg text-slate-600 dark:text-slate-400">download</span>
+</button>
+<button class="p-2 border border-slate-200 dark:border-slate-700 rounded-lg hover:bg-white dark:hover:bg-slate-800 transition-colors">
+<span class="material-symbols-outlined text-lg text-slate-600 dark:text-slate-400">share</span>
+</button>
+</div>
+</div>
+<!-- 2-Column Responsive Grid -->
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+<!-- Card 1: Portfolio Occupancy -->
+<div class="bg-white dark:bg-slate-900 p-6 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow">
+<div class="flex justify-between items-start mb-6">
+<div>
+<h3 class="font-bold text-slate-900 dark:text-white">Portfolio Occupancy</h3>
+<p class="text-xs text-slate-500">Historical trend (Last 12 Months)</p>
+</div>
+<span class="text-emerald-500 text-xs font-bold bg-emerald-50 dark:bg-emerald-500/10 px-2 py-1 rounded">+2.4%</span>
+</div>
+<div class="h-64 flex items-center justify-center relative bg-slate-50 dark:bg-slate-800/50 rounded-lg border border-dashed border-slate-300 dark:border-slate-700">
+<!-- Placeholder for Line Chart -->
+<div class="w-full h-full p-4 flex flex-col justify-end gap-2 overflow-hidden opacity-40">
+<div class="flex items-end justify-between h-32 gap-1">
+<div class="bg-primary/40 w-full rounded-t" style="height: 40%"></div>
+<div class="bg-primary/40 w-full rounded-t" style="height: 50%"></div>
+<div class="bg-primary/40 w-full rounded-t" style="height: 45%"></div>
+<div class="bg-primary/60 w-full rounded-t" style="height: 60%"></div>
+<div class="bg-primary/60 w-full rounded-t" style="height: 75%"></div>
+<div class="bg-primary w-full rounded-t" style="height: 90%"></div>
+</div>
+</div>
+<div class="absolute inset-0 flex items-center justify-center">
+<span class="material-symbols-outlined text-slate-400 mr-2">show_chart</span>
+<span class="text-sm font-medium text-slate-400">Line Chart visualization</span>
+</div>
+</div>
+</div>
+<!-- Card 2: Debt-to-Equity Ratio -->
+<div class="bg-white dark:bg-slate-900 p-6 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow">
+<div class="flex justify-between items-start mb-6">
+<div>
+<h3 class="font-bold text-slate-900 dark:text-white">Debt-to-Equity Ratio</h3>
+<p class="text-xs text-slate-500">Target Range: 0.35 - 0.50</p>
+</div>
+<span class="text-amber-500 text-xs font-bold bg-amber-50 dark:bg-amber-500/10 px-2 py-1 rounded">Watchlist</span>
+</div>
+<div class="h-64 flex flex-col items-center justify-center bg-slate-50 dark:bg-slate-800/50 rounded-lg border border-dashed border-slate-300 dark:border-slate-700">
+<!-- Placeholder for Gauge Chart -->
+<div class="relative w-40 h-20 overflow-hidden mb-4">
+<div class="absolute inset-0 rounded-t-full border-[16px] border-slate-200 dark:border-slate-700"></div>
+<div class="absolute inset-0 rounded-t-full border-[16px] border-primary border-r-transparent border-b-transparent transform rotate-45"></div>
+</div>
+<div class="text-center">
+<p class="text-3xl font-bold text-slate-900 dark:text-white">0.42</p>
+<p class="text-xs text-slate-500 font-medium">Optimal Leverage</p>
+</div>
+<div class="absolute flex items-center justify-center opacity-40">
+<span class="material-symbols-outlined text-slate-400 mr-2">speed</span>
+<span class="text-sm font-medium text-slate-400">Radial Gauge placeholder</span>
+</div>
+</div>
+</div>
+<!-- Card 3: NOI Performance -->
+<div class="bg-white dark:bg-slate-900 p-6 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow">
+<div class="flex justify-between items-start mb-6">
+<div>
+<h3 class="font-bold text-slate-900 dark:text-white">NOI Performance</h3>
+<p class="text-xs text-slate-500">Actual vs. Projected ($ Millions)</p>
+</div>
+<div class="flex gap-2">
+<div class="flex items-center gap-1">
+<div class="w-2 h-2 rounded-full bg-primary"></div>
+<span class="text-[10px] text-slate-500">Actual</span>
+</div>
+<div class="flex items-center gap-1">
+<div class="w-2 h-2 rounded-full bg-slate-300 dark:bg-slate-600"></div>
+<span class="text-[10px] text-slate-500">Projected</span>
+</div>
+</div>
+</div>
+<div class="h-64 flex items-center justify-center bg-slate-50 dark:bg-slate-800/50 rounded-lg border border-dashed border-slate-300 dark:border-slate-700">
+<!-- Placeholder for Bar Chart -->
+<div class="w-full px-8 flex items-end justify-between h-40 gap-4 opacity-40">
+<div class="w-full flex gap-1 h-full items-end">
+<div class="bg-primary w-1/2 h-[80%] rounded-sm"></div>
+<div class="bg-slate-300 dark:bg-slate-600 w-1/2 h-[75%] rounded-sm"></div>
+</div>
+<div class="w-full flex gap-1 h-full items-end">
+<div class="bg-primary w-1/2 h-[90%] rounded-sm"></div>
+<div class="bg-slate-300 dark:bg-slate-600 w-1/2 h-[85%] rounded-sm"></div>
+</div>
+<div class="w-full flex gap-1 h-full items-end">
+<div class="bg-primary w-1/2 h-[60%] rounded-sm"></div>
+<div class="bg-slate-300 dark:bg-slate-600 w-1/2 h-[70%] rounded-sm"></div>
+</div>
+</div>
+<div class="absolute flex items-center justify-center">
+<span class="material-symbols-outlined text-slate-400 mr-2">bar_chart</span>
+<span class="text-sm font-medium text-slate-400">Vertical Bar Chart</span>
+</div>
+</div>
+</div>
+<!-- Card 4: Tenant Concentration -->
+<div class="bg-white dark:bg-slate-900 p-6 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow">
+<div class="flex justify-between items-start mb-4">
+<div>
+<h3 class="font-bold text-slate-900 dark:text-white">Tenant Concentration</h3>
+<p class="text-xs text-slate-500">Top contributors by GLA</p>
+</div>
+<button class="text-xs text-primary font-bold hover:underline">View All</button>
+</div>
+<div class="space-y-3">
+<div class="flex items-center justify-between p-3 bg-slate-50 dark:bg-slate-800 rounded-lg border border-slate-100 dark:border-slate-700/50">
+<div class="flex items-center gap-3">
+<div class="w-8 h-8 bg-slate-200 dark:bg-slate-700 rounded flex items-center justify-center font-bold text-xs">AMZ</div>
+<div class="text-sm">
+<p class="font-semibold text-slate-900 dark:text-white">Amazon Logistics</p>
+<p class="text-[10px] text-slate-500">Industrial Portfolio</p>
+</div>
+</div>
+<div class="text-right">
+<p class="text-sm font-bold text-slate-900 dark:text-white">12.4%</p>
+<div class="w-20 h-1.5 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden mt-1">
+<div class="h-full bg-primary w-[12.4%]"></div>
+</div>
+</div>
+</div>
+<div class="flex items-center justify-between p-3 bg-slate-50 dark:bg-slate-800 rounded-lg border border-slate-100 dark:border-slate-700/50">
+<div class="flex items-center gap-3">
+<div class="w-8 h-8 bg-slate-200 dark:bg-slate-700 rounded flex items-center justify-center font-bold text-xs">GGL</div>
+<div class="text-sm">
+<p class="font-semibold text-slate-900 dark:text-white">Google Mexico</p>
+<p class="text-[10px] text-slate-500">Office Portfolio</p>
+</div>
+</div>
+<div class="text-right">
+<p class="text-sm font-bold text-slate-900 dark:text-white">8.2%</p>
+<div class="w-20 h-1.5 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden mt-1">
+<div class="h-full bg-primary w-[8.2%]"></div>
+</div>
+</div>
+</div>
+<div class="flex items-center justify-between p-3 bg-slate-50 dark:bg-slate-800 rounded-lg border border-slate-100 dark:border-slate-700/50">
+<div class="flex items-center gap-3">
+<div class="w-8 h-8 bg-slate-200 dark:bg-slate-700 rounded flex items-center justify-center font-bold text-xs">HSB</div>
+<div class="text-sm">
+<p class="font-semibold text-slate-900 dark:text-white">HSBC Bank</p>
+<p class="text-[10px] text-slate-500">Retail Portfolio</p>
+</div>
+</div>
+<div class="text-right">
+<p class="text-sm font-bold text-slate-900 dark:text-white">5.1%</p>
+<div class="w-20 h-1.5 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden mt-1">
+<div class="h-full bg-primary w-[5.1%]"></div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</main>
+<!-- Right Context Panel (Closed/Collapsible State) -->
+<aside class="w-12 bg-white dark:bg-slate-900 border-l border-slate-200 dark:border-slate-800 flex flex-col items-center py-4 gap-6 group cursor-pointer hover:w-14 transition-all overflow-hidden">
+<button class="material-symbols-outlined text-slate-400 hover:text-primary transition-colors">notifications</button>
+<button class="material-symbols-outlined text-slate-400 hover:text-primary transition-colors">filter_list</button>
+<button class="material-symbols-outlined text-slate-400 hover:text-primary transition-colors">info</button>
+<div class="mt-auto mb-2 text-slate-300 dark:text-slate-700 rotate-90 whitespace-nowrap text-[10px] font-bold uppercase tracking-[0.2em] pointer-events-none">
+                Context Panel
+            </div>
+<button class="material-symbols-outlined text-slate-400 hover:text-primary transition-colors mb-4">chevron_left</button>
+</aside>
+</div>
+</body></html>
