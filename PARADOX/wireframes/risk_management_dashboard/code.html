@@ -1,11 +1,13 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en" class="dark">
 
 <head>
     <meta charset="utf-8" />
     <meta content="width=device-width, initial-scale=1.0" name="viewport" />
-    <title>PARADOX | ESG Performance & Compliance</title>
+    <title>PARADOX | Risk Management</title>
     <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script src="../login/auth.js"></script>
+<script>(function(){ if (!paradoxGetSession()) window.location.replace("../login/login.html"); })();</script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap"
         rel="stylesheet" />
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
@@ -27,8 +29,11 @@
                         "border-dark": "#252a3a",
                     },
                     fontFamily: { display: ["Inter"] },
-                    borderRadius: { DEFAULT: "0.25rem", lg: "0.5rem", xl: "0.75rem", "2xl": "1rem", full: "9999px" },
+                    borderRadius: {
+                        DEFAULT: "0.25rem", lg: "0.5rem", xl: "0.75rem", "2xl": "1rem", full: "9999px"
+                    },
                     width: { "context-panel": "320px" },
+                    transitionProperty: { "width": "width" },
                 },
             },
         }
@@ -172,19 +177,15 @@
             animation: spin 1s linear infinite;
         }
 
-        .heatmap-cell-low {
-            background-color: rgba(59, 130, 246, 0.15);
-            border-left: 3px solid rgba(59, 130, 246, 0.6);
+        .heatmap-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 4px;
         }
 
-        .heatmap-cell-mid {
-            background-color: rgba(245, 158, 11, 0.10);
-            border-left: 3px solid rgba(245, 158, 11, 0.5);
-        }
-
-        .heatmap-cell-high {
-            background-color: rgba(239, 68, 68, 0.10);
-            border-left: 3px solid rgba(239, 68, 68, 0.5);
+        .heatmap-cell {
+            aspect-ratio: 1;
+            border-radius: 4px;
         }
     </style>
 </head>
@@ -195,7 +196,7 @@
         <!-- LEFT NAV RAIL -->
         <aside id="sidebar" class="w-64 bg-primary flex flex-col flex-shrink-0 border-r border-border-dark">
             <a href="../index.html"
-                class="sidebar-brand p-5 flex items-center gap-3 hover:bg-white/5 transition-colors cursor-pointer">
+                class="sidebar-brand p-5 flex items-center gap-3 hover:bg-white/5 transition-colors cursor-pointer no-underline">
                 <div class="size-9 rounded-lg bg-white/10 flex items-center justify-center shrink-0">
                     <span class="material-symbols-outlined text-white text-xl"
                         style="font-variation-settings:'FILL' 1">blur_on</span>
@@ -232,9 +233,11 @@
                     <span class="nav-label text-sm font-medium truncate">Portfolio Analysis</span>
                 </a>
                 <a href="../risk_management_dashboard/code.html"
-                    class="nav-link flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-300 hover:bg-white/5 hover:text-white transition-colors">
+                    class="nav-link active flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-300 hover:bg-white/5 hover:text-white transition-colors"
+                    data-module="risk">
                     <span class="nav-link-active-bar"></span>
-                    <span class="material-symbols-outlined text-xl shrink-0">security</span>
+                    <span class="material-symbols-outlined text-xl shrink-0"
+                        style="font-variation-settings:'FILL' 1">security</span>
                     <div class="flex flex-1 items-center justify-between min-w-0">
                         <span class="nav-label text-sm font-medium truncate">Risk Management</span>
                         <span
@@ -252,11 +255,9 @@
                     <span class="nav-label text-sm font-medium truncate">Compliance</span>
                 </a>
                 <a href="../esg_performance_&_compliance/code.html"
-                    class="nav-link active flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-300 hover:bg-white/5 hover:text-white transition-colors"
-                    data-module="esg">
+                    class="nav-link flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-300 hover:bg-white/5 hover:text-white transition-colors">
                     <span class="nav-link-active-bar"></span>
-                    <span class="material-symbols-outlined text-xl shrink-0"
-                        style="font-variation-settings:'FILL' 1">eco</span>
+                    <span class="material-symbols-outlined text-xl shrink-0">eco</span>
                     <span class="nav-label text-sm font-medium truncate">ESG Performance</span>
                 </a>
             </nav>
@@ -273,6 +274,7 @@
         <div class="flex-1 flex flex-col overflow-hidden min-w-0">
             <!-- HEADER BAR -->
             <header class="h-16 bg-surface border-b border-border-dark flex items-center px-5 gap-4 z-30 shrink-0">
+                <!-- Fund Selector -->
                 <div class="relative shrink-0">
                     <button
                         class="flex items-center gap-2 bg-white/5 hover:bg-white/10 border border-border-dark rounded-lg px-3 py-1.5 text-sm font-semibold"
@@ -289,6 +291,7 @@
                             class="w-full text-left px-4 py-2 text-sm hover:bg-white/5">FIBRA Inn — Beta</button>
                     </div>
                 </div>
+                <!-- Scenario Switcher -->
                 <div class="flex flex-1 items-center justify-center gap-3">
                     <div
                         class="flex bg-white/5 rounded-lg p-0.5 border border-border-dark text-xs font-semibold gap-0.5">
@@ -303,6 +306,7 @@
                     </div>
                     <span id="scenario-badge"
                         class="sp border text-xs font-bold px-2.5 py-1 rounded-full">Baseline</span>
+                    <!-- Quarter Picker -->
                     <div class="relative">
                         <button
                             class="flex items-center gap-1.5 bg-white/5 hover:bg-white/10 border border-border-dark rounded-lg px-3 py-1.5 text-sm font-medium"
@@ -320,6 +324,7 @@
                         </div>
                     </div>
                 </div>
+                <!-- Right actions -->
                 <div class="flex items-center gap-3 shrink-0">
                     <button id="run-btn"
                         class="run-pulse flex items-center gap-2 bg-accent-baseline hover:bg-blue-500 text-white text-sm font-bold px-4 py-2 rounded-lg"
@@ -335,18 +340,13 @@
                     <div class="relative">
                         <button class="flex items-center gap-2 hover:bg-white/5 rounded-lg px-2 py-1.5"
                             onclick="toggleDropdown('user-menu')">
-                            <div class="size-8 rounded-full bg-white/10 overflow-hidden border-2 border-border-dark">
-                                <img alt="User" class="w-full h-full object-cover"
-                                    src="https://lh3.googleusercontent.com/aida-public/AB6AXuCHfA6czbjMExMLlK6J9T5x6jeiMSnjjlmg0prxqPiY3qf-629Hbkr0qpFEuxlmyzC7KJHTcQVIUfJSrOfhPln-k8YiYSOosmPOol81WlCr_wiQqFaK3XoJiTkpb0GRancTAg4nf07eCflEBAFzeUAQ82_kxvihVos13jqv-f7dKWMgZmtAAVnu_I7N4juI5bQCpjMZ-Wi2zWVq6DxuaMyUbPDDXM6pYK4lUaAWxyXkl1g1QaRGCxNlvWDFBwnitbKSUHp0k5G1hew" />
-                            </div>
-                            <span class="text-xs font-semibold hidden sm:block">Admin User</span>
+                            <div class="size-8 rounded-full bg-accent-baseline flex items-center justify-center text-white text-xs font-bold border-2 border-border-dark" id="user-avatar-initials">?</div>
+                            <span class="text-xs font-semibold hidden sm:block"><span id="user-display-name">Admin User</span></span>
                             <span class="material-symbols-outlined text-sm text-slate-400">expand_more</span>
                         </button>
                         <div id="user-menu"
                             class="dropdown-menu absolute right-0 top-full mt-1 w-48 bg-surface border border-border-dark rounded-xl shadow-2xl z-50 py-1">
-                            <button class="w-full text-left px-4 py-2 text-sm hover:bg-white/5 flex items-center gap-2">
-                                <span class="material-symbols-outlined text-base">logout</span>Sign Out
-                            </button>
+                            <button onclick="paradoxLogout('../login/login.html')" class="w-full text-left px-4 py-2 text-sm text-rose-400 font-semibold hover:bg-white/5 flex items-center gap-2"><span class="material-symbols-outlined text-base">logout</span>Sign Out</button>
                         </div>
                     </div>
                     <button class="p-2 text-slate-400 hover:bg-white/5 rounded-full" onclick="toggleContextPanel()">
@@ -356,285 +356,270 @@
             </header>
 
             <!-- CONTENT AREA -->
-            <main class="flex-1 overflow-y-auto no-scrollbar p-6 space-y-5">
+            <main class="flex-1 overflow-y-auto no-scrollbar p-6">
                 <!-- Breadcrumb -->
-                <div class="flex items-center gap-1.5 text-xs text-slate-500">
+                <div class="flex items-center gap-1.5 text-xs text-slate-500 mb-5">
                     <a href="../generated_screen_2/code.html" class="hover:text-white transition-colors">Launchpad</a>
                     <span class="material-symbols-outlined text-sm">chevron_right</span>
-                    <span class="text-slate-200 font-semibold">ESG Performance & Compliance</span>
+                    <span class="text-slate-200 font-semibold">Risk Management</span>
                 </div>
                 <!-- Page header -->
-                <div class="flex items-start justify-between gap-4">
+                <div class="flex items-start justify-between mb-6 gap-4">
                     <div>
-                        <h1 class="text-2xl font-bold tracking-tight">ESG Performance & Compliance</h1>
-                        <p class="text-sm text-slate-400 mt-1">Environmental, Social & Governance scores, facility
-                            compliance heatmap, and MRV completeness.</p>
+                        <h1 class="text-2xl font-bold tracking-tight">Risk Management Dashboard</h1>
+                        <p class="text-sm text-slate-400 mt-1">Portfolio risk exposure, debt maturity profile, tenant
+                            credit ratings & compliance checklist.</p>
                     </div>
                     <button
-                        class="flex items-center gap-2 bg-white/5 hover:bg-white/10 border border-border-dark rounded-lg px-4 py-2 text-sm font-semibold shrink-0 transition-colors">
-                        <span class="material-symbols-outlined text-base">download</span>ESG Report
+                        class="flex items-center gap-2 bg-white/5 hover:bg-white/10 border border-border-dark rounded-lg px-4 py-2 text-sm font-semibold transition-colors shrink-0">
+                        <span class="material-symbols-outlined text-base">download</span>Risk Report
                     </button>
                 </div>
 
-                <!-- ESG Category Scorecards -->
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-                    <!-- Environmental -->
-                    <div class="bg-surface border border-border-dark p-5 rounded-2xl relative overflow-hidden group">
-                        <div
-                            class="absolute top-0 right-0 w-24 h-24 bg-emerald-500/5 rounded-bl-full -mr-8 -mt-8 transition-transform group-hover:scale-110">
-                        </div>
-                        <div class="flex justify-between items-start mb-4">
-                            <div>
-                                <p class="text-slate-500 text-xs font-bold uppercase tracking-wider mb-1">Environmental
-                                </p>
-                                <h3 class="text-3xl font-black">82<span
-                                        class="text-sm font-medium text-slate-500">/100</span></h3>
-                            </div>
-                            <span
-                                class="px-2 py-1 bg-emerald-900/30 text-emerald-400 text-[10px] font-bold rounded-lg uppercase">Compliant</span>
-                        </div>
+                <!-- KPI Summary -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+                    <div class="bg-surface border border-border-dark p-5 rounded-2xl">
+                        <p class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Overall Risk Score</p>
                         <div class="flex items-end justify-between">
-                            <div class="text-emerald-400 flex items-center gap-1 text-sm font-medium">
-                                <span class="material-symbols-outlined text-sm">trending_up</span>+4.2% vs LW
-                            </div>
-                            <div class="h-8 w-24 bg-white/5 rounded flex items-end gap-0.5 p-1">
-                                <div class="w-full rounded-sm"
-                                    style="height:60%;background:var(--scenario-color);opacity:.4"></div>
-                                <div class="w-full rounded-sm"
-                                    style="height:45%;background:var(--scenario-color);opacity:.4"></div>
-                                <div class="w-full rounded-sm"
-                                    style="height:75%;background:var(--scenario-color);opacity:.4"></div>
-                                <div class="w-full rounded-sm" style="height:90%;background:var(--scenario-color)">
-                                </div>
-                            </div>
+                            <h3 class="text-2xl font-black">Medium-High</h3>
+                            <span class="text-rose-400 text-xs font-black flex items-center"><span
+                                    class="material-symbols-outlined text-xs">trending_up</span>+2.4%</span>
                         </div>
                     </div>
-                    <!-- Social -->
-                    <div class="bg-surface border border-border-dark p-5 rounded-2xl relative overflow-hidden group">
-                        <div class="flex justify-between items-start mb-4">
-                            <div>
-                                <p class="text-slate-500 text-xs font-bold uppercase tracking-wider mb-1">Social</p>
-                                <h3 class="text-3xl font-black">74<span
-                                        class="text-sm font-medium text-slate-500">/100</span></h3>
-                            </div>
-                            <span
-                                class="px-2 py-1 bg-amber-900/20 text-amber-400 text-[10px] font-bold rounded-lg uppercase">At
-                                Risk</span>
-                        </div>
+                    <div class="bg-surface border border-border-dark p-5 rounded-2xl">
+                        <p class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Total Debt at Risk</p>
                         <div class="flex items-end justify-between">
-                            <div class="text-amber-400 flex items-center gap-1 text-sm font-medium">
-                                <span class="material-symbols-outlined text-sm">trending_down</span>-1.5% vs LW
-                            </div>
-                            <div class="h-8 w-24 bg-white/5 rounded flex items-end gap-0.5 p-1">
-                                <div class="w-full rounded-sm bg-amber-500/40" style="height:80%"></div>
-                                <div class="w-full rounded-sm bg-amber-500/40" style="height:70%"></div>
-                                <div class="w-full rounded-sm bg-amber-500/40" style="height:50%"></div>
-                                <div class="w-full rounded-sm bg-amber-500" style="height:40%"></div>
-                            </div>
+                            <h3 class="text-2xl font-black">$42.5M</h3>
+                            <span class="text-emerald-400 text-xs font-black flex items-center"><span
+                                    class="material-symbols-outlined text-xs">trending_down</span>-5.1%</span>
                         </div>
                     </div>
-                    <!-- Governance -->
-                    <div class="bg-surface border border-border-dark p-5 rounded-2xl relative overflow-hidden group">
-                        <div class="flex justify-between items-start mb-4">
-                            <div>
-                                <p class="text-slate-500 text-xs font-bold uppercase tracking-wider mb-1">Governance</p>
-                                <h3 class="text-3xl font-black">89<span
-                                        class="text-sm font-medium text-slate-500">/100</span></h3>
-                            </div>
-                            <span
-                                class="px-2 py-1 bg-emerald-900/30 text-emerald-400 text-[10px] font-bold rounded-lg uppercase">Optimal</span>
-                        </div>
+                    <div class="bg-surface border border-border-dark p-5 rounded-2xl">
+                        <p class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Portfolio Compliance
+                        </p>
                         <div class="flex items-end justify-between">
-                            <div class="text-emerald-400 flex items-center gap-1 text-sm font-medium">
-                                <span class="material-symbols-outlined text-sm">trending_up</span>+0.8% vs LW
-                            </div>
-                            <div class="h-8 w-24 bg-white/5 rounded flex items-end gap-0.5 p-1">
-                                <div class="w-full rounded-sm"
-                                    style="height:60%;background:var(--scenario-color);opacity:.4"></div>
-                                <div class="w-full rounded-sm"
-                                    style="height:65%;background:var(--scenario-color);opacity:.4"></div>
-                                <div class="w-full rounded-sm"
-                                    style="height:85%;background:var(--scenario-color);opacity:.4"></div>
-                                <div class="w-full rounded-sm" style="height:95%;background:var(--scenario-color)">
-                                </div>
-                            </div>
+                            <h3 class="text-2xl font-black">94.2%</h3>
+                            <span class="text-amber-400 text-xs font-black flex items-center"><span
+                                    class="material-symbols-outlined text-xs">horizontal_rule</span>Stable</span>
                         </div>
                     </div>
                 </div>
 
-                <!-- Compliance Heatmap & Governance Radar -->
-                <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
-                    <!-- Heatmap Table -->
-                    <div class="lg:col-span-2 bg-surface border border-border-dark rounded-2xl overflow-hidden">
-                        <div class="p-5 border-b border-border-dark flex justify-between items-center">
-                            <h2 class="font-bold">Facility Compliance Heatmap</h2>
-                            <div class="flex gap-2">
-                                <button class="text-xs font-semibold px-3 py-1 bg-white/10 rounded-lg">By
-                                    Region</button>
-                                <button
-                                    class="text-xs font-semibold px-3 py-1 text-slate-400 hover:bg-white/5 rounded-lg transition-colors">By
-                                    Metric</button>
-                            </div>
-                        </div>
-                        <div class="overflow-x-auto">
-                            <table class="w-full text-left text-sm">
-                                <thead class="bg-white/3 text-slate-500 font-medium border-b border-border-dark">
-                                    <tr>
-                                        <th class="px-5 py-3.5 text-[10px] font-bold uppercase tracking-wider">Facility
-                                            ID</th>
-                                        <th class="px-5 py-3.5 text-[10px] font-bold uppercase tracking-wider">Energy
-                                            (kWh/m2)</th>
-                                        <th class="px-5 py-3.5 text-[10px] font-bold uppercase tracking-wider">Water
-                                            Int.</th>
-                                        <th class="px-5 py-3.5 text-[10px] font-bold uppercase tracking-wider">Carbon
-                                            (tCO2e)</th>
-                                        <th class="px-5 py-3.5 text-[10px] font-bold uppercase tracking-wider">
-                                            Certifications</th>
-                                    </tr>
-                                </thead>
-                                <tbody class="divide-y divide-border-dark">
-                                    <tr class="hover:bg-white/3">
-                                        <td class="px-5 py-3.5 font-bold">FR-LYON-01</td>
-                                        <td class="px-5 py-3.5 heatmap-cell-high">114.2</td>
-                                        <td class="px-5 py-3.5 heatmap-cell-high">0.82</td>
-                                        <td class="px-5 py-3.5 heatmap-cell-mid">1,240</td>
-                                        <td class="px-5 py-3.5"><span
-                                                class="px-2 py-0.5 bg-white/10 rounded text-[10px] font-bold">ISO
-                                                14001</span></td>
-                                    </tr>
-                                    <tr class="hover:bg-white/3">
-                                        <td class="px-5 py-3.5 font-bold">DE-BER-04</td>
-                                        <td class="px-5 py-3.5 heatmap-cell-mid">148.5</td>
-                                        <td class="px-5 py-3.5 heatmap-cell-low">2.41</td>
-                                        <td class="px-5 py-3.5 heatmap-cell-low">4,810</td>
-                                        <td class="px-5 py-3.5"><span class="px-2 py-0.5 rounded text-[10px] font-bold"
-                                                style="background:var(--scenario-bg);color:var(--scenario-color)">LEED
-                                                GOLD</span></td>
-                                    </tr>
-                                    <tr class="hover:bg-white/3">
-                                        <td class="px-5 py-3.5 font-bold">US-TX-99</td>
-                                        <td class="px-5 py-3.5 heatmap-cell-low">210.9</td>
-                                        <td class="px-5 py-3.5 heatmap-cell-mid">1.15</td>
-                                        <td class="px-5 py-3.5 heatmap-cell-mid">3,120</td>
-                                        <td class="px-5 py-3.5 text-slate-500 italic">None</td>
-                                    </tr>
-                                    <tr class="hover:bg-white/3">
-                                        <td class="px-5 py-3.5 font-bold">SG-CN-02</td>
-                                        <td class="px-5 py-3.5 heatmap-cell-high">98.4</td>
-                                        <td class="px-5 py-3.5 heatmap-cell-high">0.44</td>
-                                        <td class="px-5 py-3.5 heatmap-cell-high">890</td>
-                                        <td class="px-5 py-3.5"><span
-                                                class="px-2 py-0.5 bg-white/10 rounded text-[10px] font-bold">BREEAM</span>
-                                        </td>
-                                    </tr>
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
-
-                    <!-- Governance Radar -->
+                <!-- Main Risk Visuals Grid -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-4">
+                    <!-- Risk Heatmap -->
                     <div class="bg-surface border border-border-dark p-5 rounded-2xl flex flex-col">
-                        <div class="mb-5">
-                            <h2 class="font-bold mb-1">Governance Radar</h2>
-                            <p class="text-xs text-slate-500">Benchmark comparison vs. industry average</p>
+                        <div class="flex items-center justify-between mb-5">
+                            <h4 class="font-bold">Risk Heatmap: Probability vs Impact</h4>
+                            <span class="material-symbols-outlined text-slate-400 cursor-pointer text-lg">info</span>
                         </div>
-                        <div class="flex-1 flex items-center justify-center relative">
-                            <svg class="w-full max-w-[240px]" viewBox="0 0 200 200">
-                                <circle class="stroke-white/5" cx="100" cy="100" fill="none" r="80" stroke-width="1">
-                                </circle>
-                                <circle class="stroke-white/5" cx="100" cy="100" fill="none" r="60" stroke-width="1">
-                                </circle>
-                                <circle class="stroke-white/5" cx="100" cy="100" fill="none" r="40" stroke-width="1">
-                                </circle>
-                                <line class="stroke-white/5" x1="100" x2="100" y1="20" y2="180"></line>
-                                <line class="stroke-white/5" x1="20" x2="180" y1="100" y2="100"></line>
-                                <polygon fill="var(--scenario-bg)" points="100,30 160,80 140,150 60,150 40,80"
-                                    stroke="var(--scenario-color)" stroke-width="2"></polygon>
-                                <polygon fill="none" points="100,50 140,100 120,130 80,130 60,100" stroke="#64748b"
-                                    stroke-dasharray="2,2" stroke-width="1"></polygon>
-                            </svg>
-                            <span class="absolute top-0 text-[10px] font-bold uppercase text-slate-400">Ethics</span>
-                            <span
-                                class="absolute right-0 top-1/2 text-[10px] font-bold uppercase text-slate-400 translate-x-4">Board</span>
-                            <span class="absolute bottom-0 text-[10px] font-bold uppercase text-slate-400">Audit</span>
-                            <span
-                                class="absolute left-0 top-1/2 text-[10px] font-bold uppercase text-slate-400 -translate-x-4">Pay</span>
+                        <div class="flex-1 flex flex-col">
+                            <div class="flex flex-1">
+                                <div
+                                    class="w-8 flex flex-col justify-between py-4 text-[10px] font-bold text-slate-500 uppercase tracking-widest text-center">
+                                    <div class="rotate-[-90deg] whitespace-nowrap">Probability</div>
+                                </div>
+                                <div class="flex-1 flex flex-col gap-1">
+                                    <div class="heatmap-grid flex-1">
+                                        <div class="heatmap-cell bg-amber-900/30"></div>
+                                        <div class="heatmap-cell bg-amber-900/50"></div>
+                                        <div class="heatmap-cell bg-amber-800"></div>
+                                        <div class="heatmap-cell bg-red-800"></div>
+                                        <div class="heatmap-cell bg-red-700 flex items-center justify-center">
+                                            <div class="w-3 h-3 bg-white rounded-full ring-4 ring-white/20"></div>
+                                        </div>
+                                        <div class="heatmap-cell bg-green-900/20"></div>
+                                        <div class="heatmap-cell bg-amber-900/20"></div>
+                                        <div class="heatmap-cell bg-amber-900/60"></div>
+                                        <div class="heatmap-cell bg-amber-800"></div>
+                                        <div class="heatmap-cell bg-red-900/80"></div>
+                                        <div class="heatmap-cell bg-green-900/20"></div>
+                                        <div class="heatmap-cell bg-green-900/40"></div>
+                                        <div class="heatmap-cell bg-amber-900/40"></div>
+                                        <div class="heatmap-cell bg-amber-800"></div>
+                                        <div class="heatmap-cell bg-amber-900/60"></div>
+                                        <div class="heatmap-cell bg-green-900/10"></div>
+                                        <div class="heatmap-cell bg-green-900/20"></div>
+                                        <div class="heatmap-cell bg-green-900/40"></div>
+                                        <div class="heatmap-cell bg-amber-900/20"></div>
+                                        <div class="heatmap-cell bg-amber-900/50"></div>
+                                        <div class="heatmap-cell bg-green-900/10"></div>
+                                        <div class="heatmap-cell bg-green-900/10"></div>
+                                        <div class="heatmap-cell bg-green-900/20"></div>
+                                        <div class="heatmap-cell bg-green-900/40"></div>
+                                        <div class="heatmap-cell bg-amber-900/20"></div>
+                                    </div>
+                                    <div
+                                        class="flex justify-between px-2 text-[10px] font-bold text-slate-500 uppercase tracking-widest mt-2">
+                                        <span>Insignificant</span><span>Minor</span><span>Moderate</span><span>Major</span><span>Catastrophic</span>
+                                    </div>
+                                    <div
+                                        class="text-center text-[10px] font-bold text-slate-500 uppercase tracking-widest mt-1">
+                                        Impact Severity</div>
+                                </div>
+                            </div>
                         </div>
-                        <div class="mt-5 flex justify-center gap-4 text-[10px] font-bold uppercase tracking-widest">
-                            <div class="flex items-center gap-2"><span class="size-2 rounded-full"
-                                    style="background:var(--scenario-color)"></span>PARADOX</div>
-                            <div class="flex items-center gap-2"><span
-                                    class="size-2 rounded-full border border-slate-400"></span>Benchmark</div>
+                    </div>
+
+                    <!-- Debt Maturity Profile -->
+                    <div class="bg-surface border border-border-dark p-5 rounded-2xl">
+                        <div class="flex items-center justify-between mb-5">
+                            <h4 class="font-bold">Debt Maturity Profile</h4>
+                            <div class="flex gap-3">
+                                <div class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full"
+                                        style="background:var(--scenario-color)"></span><span
+                                        class="text-xs text-slate-500">Fixed</span></div>
+                                <div class="flex items-center gap-1.5"><span
+                                        class="w-2 h-2 rounded-full bg-slate-600"></span><span
+                                        class="text-xs text-slate-500">Variable</span></div>
+                            </div>
+                        </div>
+                        <div class="h-48 flex items-end gap-4 px-2 pb-6 border-b border-border-dark">
+                            <div class="flex-1 flex flex-col items-center gap-2">
+                                <div class="w-full rounded-t-sm" style="height:20%;background:var(--scenario-color)">
+                                </div>
+                                <span class="text-[10px] text-slate-400 font-medium">2024</span>
+                            </div>
+                            <div class="flex-1 flex flex-col items-center gap-2">
+                                <div class="w-full rounded-t-sm opacity-80"
+                                    style="height:45%;background:var(--scenario-color)"></div>
+                                <span class="text-[10px] text-slate-400 font-medium">2025</span>
+                            </div>
+                            <div class="flex-1 flex flex-col items-center gap-2">
+                                <div class="w-full flex flex-col">
+                                    <div class="bg-slate-600 h-8 w-full"></div>
+                                    <div class="h-28 w-full rounded-t-sm" style="background:var(--scenario-color)">
+                                    </div>
+                                </div>
+                                <span class="text-[10px] text-slate-400 font-medium">2026</span>
+                            </div>
+                            <div class="flex-1 flex flex-col items-center gap-2">
+                                <div class="w-full rounded-t-sm opacity-60"
+                                    style="height:30%;background:var(--scenario-color)"></div>
+                                <span class="text-[10px] text-slate-400 font-medium">2027</span>
+                            </div>
+                            <div class="flex-1 flex flex-col items-center gap-2">
+                                <div class="w-full rounded-t-sm opacity-90"
+                                    style="height:85%;background:var(--scenario-color)"></div>
+                                <span class="text-[10px] text-slate-400 font-medium">2028+</span>
+                            </div>
+                        </div>
+                        <div class="mt-4 flex items-center justify-between">
+                            <p class="text-sm text-slate-400">Next critical cliff: <span
+                                    class="text-white font-semibold">Aug 2026 ($18.4M)</span></p>
+                            <button class="text-xs font-bold text-accent-baseline hover:underline">View
+                                Schedule</button>
                         </div>
                     </div>
                 </div>
 
-                <!-- MRV Completeness -->
-                <div class="bg-surface border border-border-dark rounded-2xl p-5">
-                    <div class="flex items-center justify-between mb-5">
-                        <div>
-                            <h2 class="font-bold">MRV Completeness</h2>
-                            <p class="text-xs text-slate-500 mt-0.5">Monitoring, Reporting & Verification</p>
-                        </div>
-                        <span class="text-2xl font-black" style="color:var(--scenario-color)">88%</span>
-                    </div>
-                    <div class="w-full bg-white/5 h-2 rounded-full overflow-hidden mb-5">
-                        <div class="h-full rounded-full w-[88%]" style="background:var(--scenario-color)"></div>
-                    </div>
-                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-                        <div class="flex items-start gap-3">
-                            <div
-                                class="size-8 rounded-lg bg-emerald-900/30 text-emerald-400 flex items-center justify-center shrink-0">
-                                <span class="material-symbols-outlined text-lg">electric_bolt</span>
-                            </div>
-                            <div class="flex-1">
-                                <div class="flex justify-between text-xs font-bold mb-1"><span
-                                        class="text-slate-300">Utility Records</span><span
-                                        class="text-emerald-400">100%</span></div>
-                                <div class="w-full bg-white/5 h-1.5 rounded-full">
-                                    <div class="bg-emerald-500 h-full rounded-full w-full"></div>
+                <!-- Bottom Row: Tenant Credit and Compliance -->
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 pb-4">
+                    <!-- Tenant Credit Rating -->
+                    <div class="bg-surface border border-border-dark p-5 rounded-2xl flex flex-col">
+                        <h4 class="font-bold mb-5">Tenant Credit Rating</h4>
+                        <div class="flex-1 flex items-center justify-center py-4">
+                            <div class="relative w-40 h-40">
+                                <svg class="w-full h-full transform -rotate-90" viewBox="0 0 36 36">
+                                    <circle cx="18" cy="18" fill="transparent" r="16" stroke="rgba(255,255,255,0.05)"
+                                        stroke-width="3"></circle>
+                                    <circle cx="18" cy="18" fill="transparent" r="16" stroke="var(--scenario-color)"
+                                        stroke-dasharray="65 100" stroke-width="3"></circle>
+                                    <circle cx="18" cy="18" fill="transparent" r="16" stroke="#64748b"
+                                        stroke-dasharray="25 100" stroke-dashoffset="-65" stroke-width="3"></circle>
+                                    <circle cx="18" cy="18" fill="transparent" r="16" stroke="#ef4444"
+                                        stroke-dasharray="10 100" stroke-dashoffset="-90" stroke-width="3"></circle>
+                                </svg>
+                                <div class="absolute inset-0 flex flex-col items-center justify-center">
+                                    <span class="text-2xl font-bold">88%</span>
+                                    <span class="text-[10px] text-slate-500 uppercase">Investment Grade</span>
                                 </div>
                             </div>
                         </div>
-                        <div class="flex items-start gap-3">
-                            <div
-                                class="size-8 rounded-lg bg-emerald-900/30 text-emerald-400 flex items-center justify-center shrink-0">
-                                <span class="material-symbols-outlined text-lg">badge</span>
+                        <div class="space-y-2 mt-4">
+                            <div class="flex items-center justify-between text-xs">
+                                <div class="flex items-center gap-2"><span class="w-2 h-2 rounded-full"
+                                        style="background:var(--scenario-color)"></span><span class="text-slate-400">AAA
+                                        to A-</span></div>
+                                <span class="font-semibold">65%</span>
                             </div>
-                            <div class="flex-1">
-                                <div class="flex justify-between text-xs font-bold mb-1"><span class="text-slate-300">HR
-                                        & Payroll</span><span class="text-emerald-400">94%</span></div>
-                                <div class="w-full bg-white/5 h-1.5 rounded-full">
-                                    <div class="bg-emerald-500 h-full rounded-full w-[94%]"></div>
-                                </div>
+                            <div class="flex items-center justify-between text-xs">
+                                <div class="flex items-center gap-2"><span
+                                        class="w-2 h-2 rounded-full bg-slate-500"></span><span
+                                        class="text-slate-400">BBB to BB+</span></div>
+                                <span class="font-semibold">25%</span>
                             </div>
-                        </div>
-                        <div class="flex items-start gap-3">
-                            <div
-                                class="size-8 rounded-lg bg-amber-900/20 text-amber-400 flex items-center justify-center shrink-0">
-                                <span class="material-symbols-outlined text-lg">local_shipping</span>
-                            </div>
-                            <div class="flex-1">
-                                <div class="flex justify-between text-xs font-bold mb-1"><span
-                                        class="text-slate-300">Supply Chain Surveys</span><span
-                                        class="text-amber-400">62%</span></div>
-                                <div class="w-full bg-white/5 h-1.5 rounded-full">
-                                    <div class="bg-amber-500 h-full rounded-full w-[62%]"></div>
-                                </div>
+                            <div class="flex items-center justify-between text-xs">
+                                <div class="flex items-center gap-2"><span
+                                        class="w-2 h-2 rounded-full bg-red-500"></span><span
+                                        class="text-slate-400">Below Investment</span></div>
+                                <span class="font-semibold">10%</span>
                             </div>
                         </div>
                     </div>
-                    <!-- Audit Alert -->
-                    <div class="mt-5 p-4 bg-amber-900/10 border border-amber-800/30 rounded-xl flex items-start gap-3">
-                        <span class="material-symbols-outlined text-amber-400 shrink-0">warning</span>
-                        <div>
-                            <p class="font-bold text-sm text-amber-300">Audit Alert</p>
-                            <p class="text-xs text-slate-400 leading-relaxed mt-0.5">Supply chain verification for Q3 is
-                                incomplete. This may affect your Tier 1 ESG certification status.</p>
+
+                    <!-- Compliance Checklist -->
+                    <div class="lg:col-span-2 bg-surface border border-border-dark rounded-2xl overflow-hidden">
+                        <div class="flex items-center justify-between px-5 py-4 border-b border-border-dark">
+                            <h4 class="font-bold">Compliance Checklist Status</h4>
+                            <button
+                                class="text-xs bg-white/5 hover:bg-white/10 px-3 py-1.5 rounded-lg font-medium transition-colors">Run
+                                Audit</button>
                         </div>
-                        <button
-                            class="ml-auto shrink-0 px-3 py-1.5 bg-amber-900/30 text-amber-400 text-xs font-bold rounded-lg hover:bg-amber-900/50 transition-colors">Request
-                            Data</button>
+                        <table class="w-full text-left">
+                            <thead class="bg-white/3 border-b border-border-dark">
+                                <tr>
+                                    <th
+                                        class="px-5 py-3.5 text-[10px] font-bold text-slate-500 uppercase tracking-wider">
+                                        Compliance Item</th>
+                                    <th
+                                        class="px-5 py-3.5 text-[10px] font-bold text-slate-500 uppercase tracking-wider">
+                                        Last Reviewed</th>
+                                    <th
+                                        class="px-5 py-3.5 text-[10px] font-bold text-slate-500 uppercase tracking-wider">
+                                        Responsible Party</th>
+                                    <th
+                                        class="px-5 py-3.5 text-[10px] font-bold text-slate-500 uppercase tracking-wider">
+                                        Status</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-border-dark text-sm">
+                                <tr class="hover:bg-white/3">
+                                    <td class="px-5 py-3.5 font-medium">Environmental Certification Renewal</td>
+                                    <td class="px-5 py-3.5 text-slate-400">Oct 12, 2023</td>
+                                    <td class="px-5 py-3.5 text-slate-400">GreenOps LLC</td>
+                                    <td class="px-5 py-3.5"><span
+                                            class="inline-flex items-center gap-1.5 px-2 py-1 rounded-md bg-emerald-900/30 text-emerald-400 text-xs font-medium"><span
+                                                class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>Pass</span></td>
+                                </tr>
+                                <tr class="hover:bg-white/3">
+                                    <td class="px-5 py-3.5 font-medium">Lender Covenant Compliance</td>
+                                    <td class="px-5 py-3.5 text-slate-400">Nov 01, 2023</td>
+                                    <td class="px-5 py-3.5 text-slate-400">Treasury Dept</td>
+                                    <td class="px-5 py-3.5"><span
+                                            class="inline-flex items-center gap-1.5 px-2 py-1 rounded-md bg-amber-900/20 text-amber-400 text-xs font-medium"><span
+                                                class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>Pending
+                                            Review</span></td>
+                                </tr>
+                                <tr class="hover:bg-white/3">
+                                    <td class="px-5 py-3.5 font-medium">General Liability Insurance Renewal</td>
+                                    <td class="px-5 py-3.5 text-slate-400">Oct 28, 2023</td>
+                                    <td class="px-5 py-3.5 text-slate-400">Risk Management</td>
+                                    <td class="px-5 py-3.5"><span
+                                            class="inline-flex items-center gap-1.5 px-2 py-1 rounded-md bg-red-900/20 text-red-400 text-xs font-medium"><span
+                                                class="w-1.5 h-1.5 rounded-full bg-red-400"></span>Expiring Soon</span>
+                                    </td>
+                                </tr>
+                                <tr class="hover:bg-white/3">
+                                    <td class="px-5 py-3.5 font-medium">Building Safety Audit</td>
+                                    <td class="px-5 py-3.5 text-slate-400">Nov 15, 2023</td>
+                                    <td class="px-5 py-3.5 text-slate-400">Facilities Mgr</td>
+                                    <td class="px-5 py-3.5"><span
+                                            class="inline-flex items-center gap-1.5 px-2 py-1 rounded-md bg-emerald-900/30 text-emerald-400 text-xs font-medium"><span
+                                                class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>Pass</span></td>
+                                </tr>
+                            </tbody>
+                        </table>
                     </div>
                 </div>
             </main>
@@ -671,6 +656,7 @@
         </aside>
     </div>
 
+    <!-- CLOSE-DROPDOWN OVERLAY -->
     <div id="dropdown-overlay" class="fixed inset-0 z-40 hidden" onclick="closeAllDropdowns()"></div>
 
     <script>
@@ -707,6 +693,9 @@
         }
         function closeAllDropdowns() { document.querySelectorAll('.dropdown-menu').forEach(m => m.classList.remove('open')); document.getElementById('dropdown-overlay').classList.add('hidden'); }
     </script>
+<script>
+(function(){var s=paradoxGetSession();if(s){paradoxPopulateProfile(s);}})();
+</script>
 </body>
 
 </html>

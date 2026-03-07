@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>PARADOX | Launchpad</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script src="../login/auth.js"></script>
+    <script>
+        (function () { if (!paradoxGetSession()) window.location.replace('../login/login.html'); })();
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&amp;display=swap"
+        rel="stylesheet" />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
+        rel="stylesheet" />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
+        rel="stylesheet" />
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#0f1729",
+                        "background-light": "#f6f7f8",
+                        "background-dark": "#14171e",
+                    },
+                    fontFamily: {
+                        "display": ["Inter"]
+                    },
+                    borderRadius: { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" },
+                },
+            },
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        .launch-card {
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .launch-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+    </style>
+</head>
+
+<body class="bg-background-light dark:bg-background-dark text-slate-900 dark:text-slate-100 font-display">
+    <div class="flex h-screen overflow-hidden">
+        <!-- Sidebar -->
+        <aside class="w-64 bg-primary text-slate-100 flex flex-col flex-shrink-0">
+            <a href="../generated_screen_2/code.html" class="p-6 flex items-center gap-3">
+                <div class="size-10 rounded-lg bg-white/10 flex items-center justify-center">
+                    <span class="material-symbols-outlined text-white">blur_on</span>
+                </div>
+                <div>
+                    <h1 class="text-lg font-bold leading-none tracking-tight">PARADOX</h1>
+                    <p class="text-[10px] text-slate-400 uppercase tracking-widest mt-1">Enterprise Suite</p>
+                </div>
+            </a>
+            <nav class="flex-1 px-4 space-y-1 mt-4">
+                <a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-400 hover:bg-white/5 transition-colors group"
+                    href="../main_dashboard_overview/code.html">
+                    <span class="material-symbols-outlined text-xl">dashboard</span>
+                    <span class="text-sm font-medium">Overview</span>
+                </a>
+                <a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-400 hover:bg-white/5 transition-colors group"
+                    href="../financial_metrics_dashboard/code.html">
+                    <span class="material-symbols-outlined text-xl">bar_chart</span>
+                    <span class="text-sm font-medium">Financial Metrics</span>
+                </a>
+                <a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-400 hover:bg-white/5 transition-colors group"
+                    href="../portfolio_analysis_dashboard/code.html">
+                    <span class="material-symbols-outlined text-xl">pie_chart</span>
+                    <span class="text-sm font-medium">Portfolio Analysis</span>
+                </a>
+                <a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-400 hover:bg-white/5 transition-colors group"
+                    href="../risk_management_dashboard/code.html">
+                    <span class="material-symbols-outlined text-xl">security</span>
+                    <span class="text-sm font-medium">Risk Management</span>
+                </a>
+                <a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-400 hover:bg-white/5 transition-colors group"
+                    href="../compliance_dashboard/code.html">
+                    <span class="material-symbols-outlined text-xl">verified_user</span>
+                    <span class="text-sm font-medium">Compliance</span>
+                </a>
+                <a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-400 hover:bg-white/5 transition-colors group"
+                    href="../esg_performance_&_compliance/code.html">
+                    <span class="material-symbols-outlined text-xl">eco</span>
+                    <span class="text-sm font-medium">ESG</span>
+                </a>
+            </nav>
+            <div class="p-4 border-t border-white/5">
+                <button
+                    class="w-full flex items-center justify-center gap-2 bg-white/10 hover:bg-white/20 text-white py-2.5 rounded-lg text-sm font-semibold transition-all">
+                    <span class="material-symbols-outlined text-lg">file_download</span>
+                    Export Report
+                </button>
+            </div>
+        </aside>
+        <!-- Main Content -->
+        <main class="flex-1 flex flex-col overflow-hidden bg-slate-50">
+            <!-- Header -->
+            <header class="h-16 border-b border-slate-200 bg-white flex items-center justify-between px-8 z-10">
+                <div class="flex items-center gap-8">
+                    <div class="flex items-center gap-2 text-slate-400 text-sm">
+                        <span class="text-primary font-semibold">Launchpad</span>
+                    </div>
+                </div>
+                <div class="flex items-center gap-6">
+                    <div class="relative">
+                        <span
+                            class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xl">search</span>
+                        <input
+                            class="pl-10 pr-4 py-2 bg-slate-100 border-none rounded-lg text-sm w-64 focus:ring-2 focus:ring-primary/20 placeholder:text-slate-400"
+                            placeholder="Search..." type="text" />
+                    </div>
+                    <div class="flex items-center gap-3 border-l border-slate-200 pl-6">
+                        <button class="relative p-2 text-slate-500 hover:bg-slate-100 rounded-full transition-colors">
+                            <span class="material-symbols-outlined">notifications</span>
+                            <span
+                                class="absolute top-2 right-2 size-2 bg-red-500 rounded-full border-2 border-white"></span>
+                        </button>
+                        <!-- User profile + logout -->
+                        <div class="relative" id="user-dropdown-wrap">
+                            <button onclick="document.getElementById('launch-user-menu').classList.toggle('hidden')"
+                                class="flex items-center gap-2 hover:bg-slate-100 rounded-lg px-2 py-1 transition-colors">
+                                <div class="size-9 rounded-full bg-primary flex items-center justify-center text-white text-xs font-bold"
+                                    id="user-avatar-initials">?</div>
+                                <div class="text-left hidden sm:block">
+                                    <p class="text-xs font-semibold text-slate-800 leading-none" id="user-display-name">
+                                        Loading…</p>
+                                    <p class="text-[10px] text-slate-400 mt-0.5" id="user-display-role">FIBRA Analyst
+                                    </p>
+                                </div>
+                                <span class="material-symbols-outlined text-sm text-slate-400">expand_more</span>
+                            </button>
+                            <div id="launch-user-menu"
+                                class="hidden absolute right-0 top-full mt-1 w-52 bg-white border border-slate-200 rounded-xl shadow-xl z-50 py-1 overflow-hidden">
+                                <div class="px-4 py-2.5 border-b border-slate-100">
+                                    <p class="text-xs font-semibold text-slate-800" id="user-menu-name">—</p>
+                                    <p class="text-[10px] text-slate-400" id="user-menu-email">—</p>
+                                </div>
+                                <button
+                                    class="w-full text-left px-4 py-2 text-sm text-slate-600 hover:bg-slate-50 flex items-center gap-2">
+                                    <span class="material-symbols-outlined text-base">manage_accounts</span>Profile
+                                    Settings
+                                </button>
+                                <button onclick="paradoxLogout('../login/login.html')"
+                                    class="w-full text-left px-4 py-2 text-sm text-rose-500 hover:bg-rose-50 flex items-center gap-2 font-semibold">
+                                    <span class="material-symbols-outlined text-base">logout</span>Sign Out
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </header>
+            <!-- Content Area -->
+            <div class="flex-1 overflow-y-auto p-8 no-scrollbar flex items-center justify-center">
+                <div class="w-full max-w-5xl">
+                    <div class="bg-white rounded-2xl shadow-xl border border-slate-200 overflow-hidden">
+                        <div class="p-8 md:p-12 text-center border-b border-slate-100">
+                            <div class="mb-6 flex justify-center">
+                                <div
+                                    class="h-16 w-16 bg-primary rounded-xl flex items-center justify-center text-white font-bold text-2xl shadow-lg">
+                                    PX</div>
+                            </div>
+                            <h1 class="text-3xl md:text-4xl font-bold text-primary mb-4">Welcome to PARADOX</h1>
+                            <p class="text-slate-600 max-w-2xl mx-auto text-lg leading-relaxed">
+                                Your strategic MVP for FIBRA portfolio management, risk analysis, and ESG compliance.
+                                Select a module below to begin your analysis.
+                            </p>
+                        </div>
+                        <section class="p-8 md:p-12 bg-slate-50/50">
+                            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                                <a class="launch-card group bg-white p-6 rounded-xl border border-slate-200 flex flex-col items-center text-center"
+                                    href="../main_dashboard_overview/code.html">
+                                    <div
+                                        class="w-14 h-14 rounded-lg bg-primary flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+                                        <span class="material-symbols-outlined text-white text-3xl">dashboard</span>
+                                    </div>
+                                    <h3 class="font-bold text-primary mb-2">Main Dashboard</h3>
+                                    <p class="text-sm text-slate-500">Real-time overview of your entire FIBRA portfolio
+                                        performance.</p>
+                                </a>
+                                <a class="launch-card group bg-white p-6 rounded-xl border border-slate-200 flex flex-col items-center text-center"
+                                    href="../financial_metrics_dashboard/code.html">
+                                    <div
+                                        class="w-14 h-14 rounded-lg bg-primary flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+                                        <span class="material-symbols-outlined text-white text-3xl">bar_chart</span>
+                                    </div>
+                                    <h3 class="font-bold text-primary mb-2">Financial Metrics</h3>
+                                    <p class="text-sm text-slate-500">Deep dive into NOI, FFO, and distribution yields
+                                        across assets.</p>
+                                </a>
+                                <a class="launch-card group bg-white p-6 rounded-xl border border-slate-200 flex flex-col items-center text-center"
+                                    href="../portfolio_analysis_dashboard/code.html">
+                                    <div
+                                        class="w-14 h-14 rounded-lg bg-primary flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+                                        <span class="material-symbols-outlined text-white text-3xl">pie_chart</span>
+                                    </div>
+                                    <h3 class="font-bold text-primary mb-2">Portfolio Analysis</h3>
+                                    <p class="text-sm text-slate-500">Asset-level performance tracking and geographic
+                                        distribution.</p>
+                                </a>
+                                <a class="launch-card group bg-white p-6 rounded-xl border border-slate-200 flex flex-col items-center text-center"
+                                    href="../risk_management_dashboard/code.html">
+                                    <div
+                                        class="w-14 h-14 rounded-lg bg-primary flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+                                        <span class="material-symbols-outlined text-white text-3xl">security</span>
+                                    </div>
+                                    <h3 class="font-bold text-primary mb-2">Risk Management</h3>
+                                    <p class="text-sm text-slate-500">Monitor leverage ratios, interest rate
+                                        sensitivity, and vacancy risk.</p>
+                                </a>
+                                <a class="launch-card group bg-white p-6 rounded-xl border border-slate-200 flex flex-col items-center text-center"
+                                    href="../compliance_dashboard/code.html">
+                                    <div
+                                        class="w-14 h-14 rounded-lg bg-primary flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+                                        <span class="material-symbols-outlined text-white text-3xl">verified_user</span>
+                                    </div>
+                                    <h3 class="font-bold text-primary mb-2">Compliance &amp; ESG</h3>
+                                    <p class="text-sm text-slate-500">Track GRESB scores, carbon footprint, and
+                                        regulatory adherence.</p>
+                                </a>
+                                <div
+                                    class="flex flex-col items-center justify-center p-6 border-2 border-dashed border-slate-200 rounded-xl bg-slate-50/50">
+                                    <p class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">More
+                                        Tools Coming</p>
+                                    <div class="flex space-x-2">
+                                        <div class="w-2 h-2 rounded-full bg-slate-300 animate-pulse"></div>
+                                        <div class="w-2 h-2 rounded-full bg-slate-300 animate-pulse delay-75"></div>
+                                        <div class="w-2 h-2 rounded-full bg-slate-300 animate-pulse delay-150"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </section>
+                        <div class="p-8 text-center bg-white">
+                            <a href="../main_dashboard_overview/code.html"
+                                class="bg-primary hover:bg-primary/90 text-white font-semibold py-4 px-12 rounded-lg transition-colors shadow-md hover:shadow-lg inline-flex items-center justify-center gap-2">
+                                <span>Start Analyzing</span>
+                                <span class="material-symbols-outlined">arrow_forward</span>
+                            </a>
+                            <p class="mt-4 text-xs text-slate-400 uppercase tracking-widest">Version 1.2.0-Alpha</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+    <script>
+        // Populate user profile from session
+        var _s = paradoxGetSession();
+        if (_s) paradoxPopulateProfile(_s);
+        // Close user menu when clicking outside
+        document.addEventListener('click', function (e) {
+            var wrap = document.getElementById('user-dropdown-wrap');
+            var menu = document.getElementById('launch-user-menu');
+            if (wrap && menu && !wrap.contains(e.target)) menu.classList.add('hidden');
+        });
+    </script>
+</body>
+
+</html>

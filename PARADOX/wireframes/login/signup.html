@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>PARADOX | Create Account</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap"
+        rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
+        rel="stylesheet" />
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#0f1729",
+                        "primary-hover": "#1a2744",
+                        "accent-baseline": "#3b82f6",
+                        "accent-stressed": "#f59e0b",
+                        "accent-accel": "#10b981",
+                        "background-light": "#f6f7f8",
+                        "background-dark": "#10131c",
+                        "surface": "#1b1f2d",
+                        "border-dark": "#252a3a",
+                    },
+                    fontFamily: { display: ["Inter"] },
+                    borderRadius: {
+                        DEFAULT: "0.25rem", lg: "0.5rem", xl: "0.75rem", "2xl": "1rem", full: "9999px"
+                    },
+                },
+            },
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+
+        .bg-grid {
+            background-image:
+                linear-gradient(rgba(59, 130, 246, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(59, 130, 246, 0.03) 1px, transparent 1px);
+            background-size: 48px 48px;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
+        }
+
+        .link-hover {
+            position: relative;
+        }
+
+        .link-hover::after {
+            content: '';
+            position: absolute;
+            bottom: -1px;
+            left: 0;
+            width: 0;
+            height: 1px;
+            background: #3b82f6;
+            transition: width 200ms ease;
+        }
+
+        .link-hover:hover::after {
+            width: 100%;
+        }
+
+        @keyframes logo-pulse {
+
+            0%,
+            100% {
+                box-shadow: 0 0 0 0 rgba(59, 130, 246, 0.4);
+            }
+
+            50% {
+                box-shadow: 0 0 0 10px rgba(59, 130, 246, 0);
+            }
+        }
+
+        .logo-icon {
+            animation: logo-pulse 3s infinite;
+        }
+
+        @keyframes card-in {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .card-animate {
+            animation: card-in 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        .btn-primary {
+            transition: all 200ms ease;
+            background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+        }
+
+        .btn-primary:hover {
+            background: linear-gradient(135deg, #60a5fa 0%, #3b82f6 100%);
+            box-shadow: 0 4px 20px rgba(59, 130, 246, 0.4);
+            transform: translateY(-1px);
+        }
+
+        .btn-primary:active {
+            transform: translateY(0);
+        }
+
+        /* Password strength bar */
+        .pw-bar {
+            transition: width 300ms ease, background-color 300ms ease;
+        }
+
+        /* Step indicators */
+        .step-dot {
+            transition: all 200ms ease;
+        }
+
+        /* Role card hover */
+        .role-card {
+            transition: all 180ms ease;
+            cursor: pointer;
+        }
+
+        .role-card:hover {
+            border-color: #3b82f6;
+            background: rgba(59, 130, 246, 0.08);
+        }
+
+        .role-card.selected {
+            border-color: #3b82f6;
+            background: rgba(59, 130, 246, 0.12);
+        }
+
+        .icon-spin {
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+    </style>
+</head>
+
+<body
+    class="bg-background-dark text-slate-100 font-display min-h-screen overflow-y-auto relative flex items-start justify-center py-10 bg-grid">
+
+    <!-- Background glow orbs -->
+    <div
+        style="position:fixed;top:-6rem;right:-6rem;width:28rem;height:28rem;background:rgba(37,99,235,0.12);border-radius:50%;filter:blur(120px);pointer-events:none;z-index:0;">
+    </div>
+    <div
+        style="position:fixed;bottom:-8rem;left:-8rem;width:24rem;height:24rem;background:rgba(16,185,129,0.07);border-radius:50%;filter:blur(100px);pointer-events:none;z-index:0;">
+    </div>
+
+    <!-- Main signup card -->
+    <div class="card-animate relative z-10 w-full max-w-lg mx-4">
+
+        <!-- Brand header -->
+        <div class="flex flex-col items-center mb-8">
+            <a href="../generated_screen_2/code.html" class="flex items-center gap-3 group">
+                <div
+                    class="logo-icon size-12 rounded-xl bg-white/10 border border-border-dark flex items-center justify-center shrink-0 group-hover:bg-white/15 transition-colors">
+                    <span class="material-symbols-outlined text-white text-2xl"
+                        style="font-variation-settings:'FILL' 1">blur_on</span>
+                </div>
+                <div>
+                    <p class="text-xl font-black leading-none tracking-tight">PARADOX</p>
+                    <p class="text-[10px] text-slate-500 uppercase tracking-widest mt-0.5">Enterprise Suite</p>
+                </div>
+            </a>
+        </div>
+
+        <!-- Progress steps -->
+        <div class="flex items-center justify-center gap-2 mb-6" id="step-indicator">
+            <div class="step-dot size-2 rounded-full bg-accent-baseline" id="dot-1"></div>
+            <div class="h-px w-8 bg-border-dark" id="line-1"></div>
+            <div class="step-dot size-2 rounded-full bg-border-dark" id="dot-2"></div>
+            <div class="h-px w-8 bg-border-dark" id="line-2"></div>
+            <div class="step-dot size-2 rounded-full bg-border-dark" id="dot-3"></div>
+        </div>
+
+        <!-- Card -->
+        <div class="bg-surface border border-border-dark rounded-2xl shadow-2xl overflow-hidden">
+
+            <!-- STEP 1: Account Info -->
+            <div id="step-1" class="p-8">
+                <div class="mb-7">
+                    <div class="flex items-center gap-2 mb-1">
+                        <span
+                            class="text-[10px] font-bold uppercase tracking-widest text-accent-baseline bg-blue-500/10 border border-blue-500/20 rounded-full px-2 py-0.5">Step
+                            1 of 3</span>
+                    </div>
+                    <h1 class="text-2xl font-bold tracking-tight mt-2">Create your account</h1>
+                    <p class="text-sm text-slate-400 mt-1">Start with your basic information</p>
+                </div>
+
+                <!-- Full name row -->
+                <div class="grid grid-cols-2 gap-3 mb-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-400 mb-1.5 uppercase tracking-wider">First
+                            Name</label>
+                        <div class="relative">
+                            <span
+                                class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500 text-lg pointer-events-none">person</span>
+                            <input id="first-name" type="text" placeholder="Ana"
+                                class="form-input w-full bg-white/5 border border-border-dark rounded-xl pl-10 pr-4 py-3 text-sm text-white placeholder:text-slate-600 transition-all" />
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-400 mb-1.5 uppercase tracking-wider">Last
+                            Name</label>
+                        <div class="relative">
+                            <input id="last-name" type="text" placeholder="García"
+                                class="form-input w-full bg-white/5 border border-border-dark rounded-xl px-4 py-3 text-sm text-white placeholder:text-slate-600 transition-all" />
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Email -->
+                <div class="mb-4">
+                    <label class="block text-xs font-semibold text-slate-400 mb-1.5 uppercase tracking-wider">Work
+                        Email</label>
+                    <div class="relative">
+                        <span
+                            class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500 text-lg pointer-events-none">mail</span>
+                        <input id="reg-email" type="email" placeholder="ana.garcia@fibramx.com"
+                            class="form-input w-full bg-white/5 border border-border-dark rounded-xl pl-10 pr-4 py-3 text-sm text-white placeholder:text-slate-600 transition-all" />
+                    </div>
+                    <p id="reg-email-error" class="text-xs text-rose-400 mt-1.5 hidden">Please enter a valid email
+                        address.</p>
+                </div>
+
+                <!-- Organization -->
+                <div class="mb-6">
+                    <label
+                        class="block text-xs font-semibold text-slate-400 mb-1.5 uppercase tracking-wider">Organization
+                        / FIBRA</label>
+                    <div class="relative">
+                        <span
+                            class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500 text-lg pointer-events-none">corporate_fare</span>
+                        <select id="organization"
+                            class="form-input w-full bg-white/5 border border-border-dark rounded-xl pl-10 pr-4 py-3 text-sm text-white transition-all appearance-none"
+                            style="background-image:none;">
+                            <option value="" class="bg-surface text-slate-400">Select your organization</option>
+                            <option value="fibra-mx" class="bg-surface">FIBRA MX — Alpha</option>
+                            <option value="fibra-inn" class="bg-surface">FIBRA Inn — Beta</option>
+                            <option value="fibra-uno" class="bg-surface">FIBRA UNO — Gamma</option>
+                            <option value="other" class="bg-surface">Other</option>
+                        </select>
+                        <span
+                            class="material-symbols-outlined absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-500 text-lg pointer-events-none">expand_more</span>
+                    </div>
+                </div>
+
+                <button onclick="goStep(2)"
+                    class="btn-primary w-full flex items-center justify-center gap-2 text-white font-bold py-3 rounded-xl text-sm">
+                    Continue
+                    <span class="material-symbols-outlined text-lg">arrow_forward</span>
+                </button>
+            </div>
+
+            <!-- STEP 2: Role & Security (hidden) -->
+            <div id="step-2" class="p-8 hidden">
+                <div class="mb-7">
+                    <div class="flex items-center gap-2 mb-1">
+                        <span
+                            class="text-[10px] font-bold uppercase tracking-widest text-accent-baseline bg-blue-500/10 border border-blue-500/20 rounded-full px-2 py-0.5">Step
+                            2 of 3</span>
+                    </div>
+                    <h2 class="text-2xl font-bold tracking-tight mt-2">Set your password</h2>
+                    <p class="text-sm text-slate-400 mt-1">Choose a strong password and select your role</p>
+                </div>
+
+                <!-- Role selection -->
+                <div class="mb-5">
+                    <label class="block text-xs font-semibold text-slate-400 mb-2.5 uppercase tracking-wider">Access
+                        Role</label>
+                    <div class="grid grid-cols-3 gap-2" id="role-grid">
+                        <button type="button"
+                            class="role-card selected border border-border-dark rounded-xl p-3 text-center"
+                            data-role="analyst" onclick="selectRole(this)">
+                            <span class="material-symbols-outlined text-xl text-blue-400 mb-1"
+                                style="font-variation-settings:'FILL' 1">analytics</span>
+                            <p class="text-[10px] font-bold text-white">Analyst</p>
+                            <p class="text-[9px] text-slate-500 mt-0.5">Read & run models</p>
+                        </button>
+                        <button type="button" class="role-card border border-border-dark rounded-xl p-3 text-center"
+                            data-role="manager" onclick="selectRole(this)">
+                            <span class="material-symbols-outlined text-xl text-emerald-400 mb-1"
+                                style="font-variation-settings:'FILL' 1">manage_accounts</span>
+                            <p class="text-[10px] font-bold text-white">Manager</p>
+                            <p class="text-[9px] text-slate-500 mt-0.5">Edit & approve</p>
+                        </button>
+                        <button type="button" class="role-card border border-border-dark rounded-xl p-3 text-center"
+                            data-role="admin" onclick="selectRole(this)">
+                            <span class="material-symbols-outlined text-xl text-amber-400 mb-1"
+                                style="font-variation-settings:'FILL' 1">admin_panel_settings</span>
+                            <p class="text-[10px] font-bold text-white">Admin</p>
+                            <p class="text-[9px] text-slate-500 mt-0.5">Full access</p>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Password -->
+                <div class="mb-4">
+                    <label
+                        class="block text-xs font-semibold text-slate-400 mb-1.5 uppercase tracking-wider">Password</label>
+                    <div class="relative">
+                        <span
+                            class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500 text-lg pointer-events-none">key</span>
+                        <input id="new-password" type="password" placeholder="Create a strong password"
+                            class="form-input w-full bg-white/5 border border-border-dark rounded-xl pl-10 pr-12 py-3 text-sm text-white placeholder:text-slate-600 transition-all"
+                            oninput="checkStrength()" />
+                        <button type="button"
+                            class="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-300 transition-colors"
+                            onclick="togglePassword('new-password', this)">
+                            <span class="material-symbols-outlined text-lg">visibility</span>
+                        </button>
+                    </div>
+                    <!-- Strength bar -->
+                    <div class="mt-2 h-1 bg-white/5 rounded-full overflow-hidden">
+                        <div id="pw-strength-bar" class="pw-bar h-full rounded-full bg-rose-500" style="width:0%"></div>
+                    </div>
+                    <p id="pw-strength-label" class="text-[10px] text-slate-600 mt-1">Enter a password to see strength
+                    </p>
+                </div>
+
+                <!-- Confirm Password -->
+                <div class="mb-6">
+                    <label class="block text-xs font-semibold text-slate-400 mb-1.5 uppercase tracking-wider">Confirm
+                        Password</label>
+                    <div class="relative">
+                        <span
+                            class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500 text-lg pointer-events-none">lock</span>
+                        <input id="confirm-password" type="password" placeholder="Re-enter your password"
+                            class="form-input w-full bg-white/5 border border-border-dark rounded-xl pl-10 pr-12 py-3 text-sm text-white placeholder:text-slate-600 transition-all" />
+                        <button type="button"
+                            class="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-300 transition-colors"
+                            onclick="togglePassword('confirm-password', this)">
+                            <span class="material-symbols-outlined text-lg">visibility</span>
+                        </button>
+                    </div>
+                    <p id="confirm-pw-error" class="text-xs text-rose-400 mt-1.5 hidden">Passwords do not match.</p>
+                </div>
+
+                <div class="flex gap-3">
+                    <button onclick="goStep(1)"
+                        class="flex items-center justify-center gap-1.5 bg-white/5 hover:bg-white/10 border border-border-dark rounded-xl px-4 py-3 text-sm font-semibold text-slate-300 transition-all shrink-0">
+                        <span class="material-symbols-outlined text-base">arrow_back</span>
+                        Back
+                    </button>
+                    <button onclick="goStep(3)"
+                        class="btn-primary flex-1 flex items-center justify-center gap-2 text-white font-bold py-3 rounded-xl text-sm">
+                        Continue
+                        <span class="material-symbols-outlined text-lg">arrow_forward</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- STEP 3: Review & Agree (hidden) -->
+            <div id="step-3" class="p-8 hidden">
+                <div class="mb-7">
+                    <div class="flex items-center gap-2 mb-1">
+                        <span
+                            class="text-[10px] font-bold uppercase tracking-widest text-accent-baseline bg-blue-500/10 border border-blue-500/20 rounded-full px-2 py-0.5">Step
+                            3 of 3</span>
+                    </div>
+                    <h2 class="text-2xl font-bold tracking-tight mt-2">Review & confirm</h2>
+                    <p class="text-sm text-slate-400 mt-1">Almost there — review your details</p>
+                </div>
+
+                <!-- Summary card -->
+                <div class="bg-white/3 border border-border-dark rounded-xl divide-y divide-border-dark text-sm mb-5"
+                    id="summary-card">
+                    <div class="flex items-center justify-between px-4 py-3">
+                        <span class="text-slate-500 text-xs uppercase tracking-wide font-semibold">Name</span>
+                        <span id="summary-name" class="font-semibold text-white">—</span>
+                    </div>
+                    <div class="flex items-center justify-between px-4 py-3">
+                        <span class="text-slate-500 text-xs uppercase tracking-wide font-semibold">Email</span>
+                        <span id="summary-email" class="font-medium text-slate-300">—</span>
+                    </div>
+                    <div class="flex items-center justify-between px-4 py-3">
+                        <span class="text-slate-500 text-xs uppercase tracking-wide font-semibold">Organization</span>
+                        <span id="summary-org" class="font-medium text-slate-300">—</span>
+                    </div>
+                    <div class="flex items-center justify-between px-4 py-3">
+                        <span class="text-slate-500 text-xs uppercase tracking-wide font-semibold">Role</span>
+                        <span id="summary-role" class="font-medium text-slate-300">Analyst</span>
+                    </div>
+                </div>
+
+                <!-- Terms -->
+                <div class="space-y-3 mb-6">
+                    <label class="flex items-start gap-3 cursor-pointer group">
+                        <input type="checkbox" id="terms"
+                            class="mt-0.5 size-4 rounded border-border-dark bg-white/5 text-accent-baseline focus:ring-accent-baseline focus:ring-offset-0 shrink-0" />
+                        <span class="text-sm text-slate-400 group-hover:text-slate-300 transition-colors">
+                            I agree to the <a href="#" class="text-accent-baseline link-hover font-medium">Terms of
+                                Service</a> and <a href="#" class="text-accent-baseline link-hover font-medium">Privacy
+                                Policy</a>
+                        </span>
+                    </label>
+                    <label class="flex items-start gap-3 cursor-pointer group">
+                        <input type="checkbox" id="data-consent"
+                            class="mt-0.5 size-4 rounded border-border-dark bg-white/5 text-accent-baseline focus:ring-accent-baseline focus:ring-offset-0 shrink-0" />
+                        <span class="text-sm text-slate-400 group-hover:text-slate-300 transition-colors">
+                            I consent to the processing of financial and ESG data in accordance with FIBRA regulations
+                        </span>
+                    </label>
+                </div>
+
+                <div class="flex gap-3">
+                    <button onclick="goStep(2)"
+                        class="flex items-center justify-center gap-1.5 bg-white/5 hover:bg-white/10 border border-border-dark rounded-xl px-4 py-3 text-sm font-semibold text-slate-300 transition-all shrink-0">
+                        <span class="material-symbols-outlined text-base">arrow_back</span>
+                        Back
+                    </button>
+                    <button onclick="handleSignup()" id="signup-btn"
+                        class="btn-primary flex-1 flex items-center justify-center gap-2 text-white font-bold py-3 rounded-xl text-sm">
+                        <span class="material-symbols-outlined text-lg" id="signup-icon">how_to_reg</span>
+                        <span id="signup-label">Create Account</span>
+                    </button>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Footer link -->
+        <p class="text-center text-sm text-slate-500 mt-6">
+            Already have an account?
+            <a href="login.html" class="text-accent-baseline link-hover font-semibold ml-1">Sign in</a>
+        </p>
+
+        <!-- Security note -->
+        <div class="flex items-center justify-center gap-2 mt-4 mb-6">
+            <span class="material-symbols-outlined text-sm text-slate-600">shield</span>
+            <p class="text-[10px] text-slate-600">256-bit SSL encrypted · SOC 2 Type II certified</p>
+        </div>
+    </div>
+
+    <!-- Toast notification -->
+    <div id="toast"
+        class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 flex items-center gap-3 bg-surface border border-border-dark rounded-xl px-5 py-3 shadow-2xl text-sm font-semibold transition-all duration-300 opacity-0 translate-y-4 pointer-events-none">
+        <span id="toast-icon" class="material-symbols-outlined text-lg text-emerald-400">check_circle</span>
+        <span id="toast-msg">Account created!</span>
+    </div>
+
+    <script src="auth.js"></script>
+    <script>
+        let currentStep = 1;
+        let selectedRole = 'analyst';
+
+        function goStep(step) {
+            // Validate before moving forward
+            if (step > currentStep) {
+                if (currentStep === 1 && !validateStep1()) return;
+                if (currentStep === 2 && !validateStep2()) return;
+            }
+
+            document.getElementById(`step-${currentStep}`).classList.add('hidden');
+            document.getElementById(`step-${step}`).classList.remove('hidden');
+
+            // Update step dots
+            for (let i = 1; i <= 3; i++) {
+                const dot = document.getElementById(`dot-${i}`);
+                if (i <= step) {
+                    dot.classList.remove('bg-border-dark');
+                    dot.classList.add('bg-accent-baseline');
+                } else {
+                    dot.classList.add('bg-border-dark');
+                    dot.classList.remove('bg-accent-baseline');
+                }
+            }
+
+            // Populate summary on step 3
+            if (step === 3) {
+                const fn = document.getElementById('first-name').value.trim();
+                const ln = document.getElementById('last-name').value.trim();
+                const email = document.getElementById('reg-email').value.trim();
+                const org = document.getElementById('organization');
+                const orgText = org.options[org.selectedIndex]?.text || '—';
+                document.getElementById('summary-name').textContent = `${fn} ${ln}` || '—';
+                document.getElementById('summary-email').textContent = email || '—';
+                document.getElementById('summary-org').textContent = orgText;
+                document.getElementById('summary-role').textContent = selectedRole.charAt(0).toUpperCase() + selectedRole.slice(1);
+            }
+
+            currentStep = step;
+        }
+
+        function validateStep1() {
+            const email = document.getElementById('reg-email').value.trim();
+            const errEl = document.getElementById('reg-email-error');
+            if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+                errEl.classList.remove('hidden');
+                document.getElementById('reg-email').classList.add('border-rose-500');
+                return false;
+            }
+            errEl.classList.add('hidden');
+            document.getElementById('reg-email').classList.remove('border-rose-500');
+            return true;
+        }
+
+        function validateStep2() {
+            const pw = document.getElementById('new-password').value;
+            const cpw = document.getElementById('confirm-password').value;
+            const errEl = document.getElementById('confirm-pw-error');
+            if (!pw || pw !== cpw) {
+                errEl.classList.remove('hidden');
+                document.getElementById('confirm-password').classList.add('border-rose-500');
+                return false;
+            }
+            errEl.classList.add('hidden');
+            document.getElementById('confirm-password').classList.remove('border-rose-500');
+            return true;
+        }
+
+        function selectRole(btn) {
+            document.querySelectorAll('.role-card').forEach(c => c.classList.remove('selected'));
+            btn.classList.add('selected');
+            selectedRole = btn.dataset.role;
+        }
+
+        function togglePassword(inputId, btn) {
+            const input = document.getElementById(inputId);
+            const icon = btn.querySelector('.material-symbols-outlined');
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.textContent = 'visibility_off';
+            } else {
+                input.type = 'password';
+                icon.textContent = 'visibility';
+            }
+        }
+
+        function checkStrength() {
+            const pw = document.getElementById('new-password').value;
+            const bar = document.getElementById('pw-strength-bar');
+            const label = document.getElementById('pw-strength-label');
+            let score = 0;
+            if (pw.length >= 8) score++;
+            if (/[A-Z]/.test(pw)) score++;
+            if (/[0-9]/.test(pw)) score++;
+            if (/[^A-Za-z0-9]/.test(pw)) score++;
+
+            const widths = ['0%', '25%', '50%', '75%', '100%'];
+            const colors = ['bg-rose-500', 'bg-rose-500', 'bg-amber-400', 'bg-amber-400', 'bg-emerald-500'];
+            const labels = ['', 'Weak', 'Fair', 'Good', 'Strong'];
+            const textColors = ['text-slate-600', 'text-rose-400', 'text-amber-400', 'text-amber-400', 'text-emerald-400'];
+
+            bar.style.width = widths[score];
+            bar.className = `pw-bar h-full rounded-full ${colors[score]}`;
+            label.textContent = pw.length === 0 ? 'Enter a password to see strength' : `Password strength: ${labels[score]}`;
+            label.className = `text-[10px] mt-1 ${textColors[score]}`;
+        }
+
+        function showToast(msg, type = 'success') {
+            const toast = document.getElementById('toast');
+            const icon = document.getElementById('toast-icon');
+            const msgEl = document.getElementById('toast-msg');
+            icon.textContent = type === 'success' ? 'check_circle' : 'error';
+            icon.className = `material-symbols-outlined text-lg ${type === 'success' ? 'text-emerald-400' : 'text-rose-400'}`;
+            msgEl.textContent = msg;
+            toast.classList.remove('opacity-0', 'translate-y-4', 'pointer-events-none');
+            toast.classList.add('opacity-100', 'translate-y-0');
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-4', 'pointer-events-none');
+                toast.classList.remove('opacity-100', 'translate-y-0');
+            }, 4000);
+        }
+
+        function handleSignup() {
+            if (!document.getElementById('terms').checked) {
+                showToast('Please accept the Terms of Service to continue.', 'error');
+                return;
+            }
+
+            const firstName = document.getElementById('first-name').value.trim();
+            const lastName = document.getElementById('last-name').value.trim();
+            const email = document.getElementById('reg-email').value.trim();
+            const password = document.getElementById('new-password').value;
+            const orgEl = document.getElementById('organization');
+            const orgText = orgEl.options[orgEl.selectedIndex]?.text || 'FIBRA MX';
+
+            const btn = document.getElementById('signup-btn');
+            const icon = document.getElementById('signup-icon');
+            const label = document.getElementById('signup-label');
+            btn.disabled = true;
+            btn.classList.add('opacity-75');
+            icon.textContent = 'progress_activity';
+            icon.classList.add('icon-spin');
+            label.textContent = 'Creating account…';
+
+            setTimeout(() => {
+                // ── Register user in localStorage ──
+                const result = paradoxRegisterUser({
+                    firstName,
+                    lastName,
+                    email,
+                    password,
+                    role: selectedRole,
+                    org: orgText
+                });
+
+                btn.disabled = false;
+                btn.classList.remove('opacity-75');
+                icon.textContent = 'how_to_reg';
+                icon.classList.remove('icon-spin');
+                label.textContent = 'Create Account';
+
+                if (!result.ok) {
+                    showToast(result.error || 'Registration failed. Please try again.', 'error');
+                    return;
+                }
+
+                showToast('Account created successfully! Redirecting to sign in…', 'success');
+                setTimeout(() => {
+                    window.location.href = 'login.html';
+                }, 2000);
+            }, 2200);
+        }
+    </script>
+
+</body>
+
+</html>

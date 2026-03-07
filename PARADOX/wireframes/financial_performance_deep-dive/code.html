@@ -1,0 +1,762 @@
+﻿<!DOCTYPE html>
+<html lang="en" class="dark">
+
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>PARADOX | Financial Metrics Deep-Dive</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script src="../login/auth.js"></script>
+    <script>(function () { if (!paradoxGetSession()) window.location.replace("../login/login.html"); })();</script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap"
+        rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
+        rel="stylesheet" />
+    <script id="tailwind-config">
+        tailwind.config = { darkMode: "class", theme: { extend: { colors: { "primary": "#0f1729", "primary-hover": "#1a2744", "accent-baseline": "#3b82f6", "accent-stressed": "#f59e0b", "accent-accel": "#10b981", "background-dark": "#10131c", "surface": "#1b1f2d", "border-dark": "#252a3a" }, fontFamily: { display: ["Inter"] }, borderRadius: { DEFAULT: "0.25rem", lg: "0.5rem", xl: "0.75rem", "2xl": "1rem", full: "9999px" }, width: { "context-panel": "320px" } } } }
+    </script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif
+        }
+
+        .no-scrollbar::-webkit-scrollbar {
+            display: none
+        }
+
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none
+        }
+
+        :root {
+            --scenario-color: #3b82f6;
+            --scenario-bg: rgba(59, 130, 246, .12)
+        }
+
+        .scenario-baseline {
+            --scenario-color: #3b82f6;
+            --scenario-bg: rgba(59, 130, 246, .12)
+        }
+
+        .scenario-stressed {
+            --scenario-color: #f59e0b;
+            --scenario-bg: rgba(245, 158, 11, .12)
+        }
+
+        .scenario-accel {
+            --scenario-color: #10b981;
+            --scenario-bg: rgba(16, 185, 129, .12)
+        }
+
+        .scenario-pill {
+            color: var(--scenario-color);
+            background: var(--scenario-bg);
+            border-color: var(--scenario-color)
+        }
+
+        .kpi-threshold {
+            color: var(--scenario-color)
+        }
+
+        #sidebar {
+            transition: width 250ms ease
+        }
+
+        #sidebar.collapsed {
+            width: 56px !important
+        }
+
+        #sidebar.collapsed .nav-label,
+        #sidebar.collapsed .sidebar-brand-text,
+        #sidebar.collapsed .nav-section-label,
+        #sidebar.collapsed .sidebar-footer-text {
+            display: none
+        }
+
+        #sidebar.collapsed .sidebar-brand {
+            justify-content: center;
+            padding: 1.25rem 0
+        }
+
+        #sidebar.collapsed .nav-link {
+            justify-content: center;
+            padding: 0.625rem 0
+        }
+
+        #sidebar.collapsed .nav-badge {
+            display: none
+        }
+
+        .nav-link {
+            position: relative
+        }
+
+        .nav-link-active-bar {
+            position: absolute;
+            left: 0;
+            top: 20%;
+            bottom: 20%;
+            width: 3px;
+            border-radius: 0 3px 3px 0;
+            background: var(--scenario-color);
+            opacity: 0;
+            transition: opacity 200ms
+        }
+
+        .nav-link.active .nav-link-active-bar {
+            opacity: 1
+        }
+
+        .nav-link.active {
+            background: rgba(255, 255, 255, 0.08);
+            color: #fff
+        }
+
+        #context-panel {
+            width: 0;
+            overflow: hidden;
+            transition: width 280ms cubic-bezier(0.4, 0, 0.2, 1);
+            flex-shrink: 0
+        }
+
+        #context-panel.open {
+            width: 320px
+        }
+
+        #context-panel .panel-inner {
+            width: 320px
+        }
+
+        .dropdown-menu {
+            display: none
+        }
+
+        .dropdown-menu.open {
+            display: block
+        }
+
+        @keyframes run-pulse {
+
+            0%,
+            100% {
+                box-shadow: 0 0 0 0 rgba(59, 130, 246, 0.5)
+            }
+
+            50% {
+                box-shadow: 0 0 0 8px rgba(59, 130, 246, 0)
+            }
+        }
+
+        .run-btn-idle {
+            animation: run-pulse 2.4s infinite
+        }
+
+        .card-hover {
+            transition: transform 180ms ease, box-shadow 180ms ease
+        }
+
+        .card-hover:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25)
+        }
+
+        .icon-spin {
+            animation: spin 1s linear infinite
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg)
+            }
+        }
+
+        .chart-bar-hover:hover {
+            filter: brightness(1.2)
+        }
+    </style>
+</head>
+
+<body id="app-body" class="scenario-baseline bg-background-dark text-slate-100 font-display h-screen overflow-hidden">
+    <div class="flex h-full">
+
+        <!-- LEFT NAV RAIL -->
+        <aside id="sidebar" class="w-64 bg-primary flex flex-col flex-shrink-0 border-r border-border-dark">
+            <a href="../index.html"
+                class="sidebar-brand p-5 flex items-center gap-3 hover:bg-white/5 transition-colors cursor-pointer">
+                <div class="size-9 rounded-lg bg-white/10 flex items-center justify-center shrink-0">
+                    <span class="material-symbols-outlined text-white text-xl"
+                        style="font-variation-settings:'FILL' 1">blur_on</span>
+                </div>
+                <div class="sidebar-brand-text">
+                    <p class="text-base font-black leading-none tracking-tight">PARADOX</p>
+                    <p class="text-[9px] text-slate-500 uppercase tracking-widest mt-0.5">Enterprise Suite</p>
+                </div>
+            </a>
+            <button id="sidebar-toggle"
+                class="mx-3 mb-3 flex items-center justify-center h-8 rounded-lg text-slate-500 hover:bg-white/5 hover:text-white transition-colors">
+                <span class="material-symbols-outlined text-lg" id="sidebar-toggle-icon">menu_open</span>
+            </button>
+            <nav class="flex-1 px-2 space-y-0.5 overflow-y-auto no-scrollbar mt-1">
+                <p
+                    class="nav-section-label text-[9px] uppercase tracking-widest text-slate-600 font-bold px-3 pt-3 pb-1">
+                    Analysis</p>
+                <a href="../main_dashboard_overview/code.html"
+                    class="nav-link flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-400 hover:bg-white/5 hover:text-white transition-colors">
+                    <span class="nav-link-active-bar"></span><span
+                        class="material-symbols-outlined text-xl shrink-0">dashboard</span>
+                    <div class="flex flex-1 items-center justify-between min-w-0"><span
+                            class="nav-label text-sm font-medium truncate">Overview</span><span
+                            class="nav-badge text-[9px] bg-white/10 text-slate-400 rounded-full px-1.5 py-0.5">2m</span>
+                    </div>
+                </a>
+                <a href="../financial_metrics_dashboard/code.html"
+                    class="nav-link active flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-300 hover:bg-white/5 hover:text-white transition-colors">
+                    <span class="nav-link-active-bar"></span><span class="material-symbols-outlined text-xl shrink-0"
+                        style="font-variation-settings:'FILL' 1">bar_chart</span>
+                    <div class="flex flex-1 items-center justify-between min-w-0"><span
+                            class="nav-label text-sm font-medium truncate">Financial Metrics</span><span
+                            class="nav-badge text-[9px] bg-white/10 text-slate-400 rounded-full px-1.5 py-0.5">1h</span>
+                    </div>
+                </a>
+                <a href="../portfolio_analysis_dashboard/code.html"
+                    class="nav-link flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-400 hover:bg-white/5 hover:text-white transition-colors">
+                    <span class="nav-link-active-bar"></span><span
+                        class="material-symbols-outlined text-xl shrink-0">pie_chart</span>
+                    <div class="flex flex-1 items-center justify-between min-w-0"><span
+                            class="nav-label text-sm font-medium truncate">Portfolio Analysis</span><span
+                            class="nav-badge text-[9px] bg-white/10 text-slate-400 rounded-full px-1.5 py-0.5">4h</span>
+                    </div>
+                </a>
+                <a href="../risk_management_dashboard/code.html"
+                    class="nav-link flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-400 hover:bg-white/5 hover:text-white transition-colors">
+                    <span class="nav-link-active-bar"></span><span
+                        class="material-symbols-outlined text-xl shrink-0">security</span>
+                    <div class="flex flex-1 items-center justify-between min-w-0"><span
+                            class="nav-label text-sm font-medium truncate">Risk Management</span><span
+                            class="nav-badge text-[9px] bg-amber-900 text-amber-300 rounded-full px-1.5 py-0.5 font-bold">⚠
+                            3</span></div>
+                </a>
+                <p
+                    class="nav-section-label text-[9px] uppercase tracking-widest text-slate-600 font-bold px-3 pt-4 pb-1">
+                    Compliance</p>
+                <a href="../compliance_dashboard/code.html"
+                    class="nav-link flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-400 hover:bg-white/5 hover:text-white transition-colors">
+                    <span class="nav-link-active-bar"></span><span
+                        class="material-symbols-outlined text-xl shrink-0">verified_user</span>
+                    <div class="flex flex-1 items-center justify-between min-w-0"><span
+                            class="nav-label text-sm font-medium truncate">Compliance</span><span
+                            class="nav-badge text-[9px] bg-white/10 text-slate-400 rounded-full px-1.5 py-0.5">1d</span>
+                    </div>
+                </a>
+                <a href="../esg_performance_&_compliance/code.html"
+                    class="nav-link flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-400 hover:bg-white/5 hover:text-white transition-colors">
+                    <span class="nav-link-active-bar"></span><span
+                        class="material-symbols-outlined text-xl shrink-0">eco</span>
+                    <div class="flex flex-1 items-center justify-between min-w-0"><span
+                            class="nav-label text-sm font-medium truncate">ESG Performance</span><span
+                            class="nav-badge text-[9px] bg-white/10 text-slate-400 rounded-full px-1.5 py-0.5">1d</span>
+                    </div>
+                </a>
+            </nav>
+            <div class="p-3 border-t border-border-dark">
+                <button
+                    class="w-full flex items-center justify-center gap-2 bg-white/8 hover:bg-white/15 text-white py-2.5 rounded-lg text-sm font-semibold transition-all">
+                    <span class="material-symbols-outlined text-lg shrink-0">file_download</span><span
+                        class="sidebar-footer-text">Export Report</span>
+                </button>
+            </div>
+        </aside>
+
+        <!-- MAIN COLUMN -->
+        <div class="flex-1 flex flex-col overflow-hidden min-w-0">
+            <!-- HEADER BAR -->
+            <header class="h-16 bg-surface border-b border-border-dark flex items-center px-5 gap-4 z-30 shrink-0">
+                <div class="flex items-center gap-3 shrink-0">
+                    <div class="relative">
+                        <button
+                            class="flex items-center gap-2 bg-white/5 hover:bg-white/10 border border-border-dark rounded-lg px-3 py-1.5 text-sm font-semibold transition-colors"
+                            onclick="toggleDropdown('fibra-menu')">
+                            <span class="size-2 rounded-full bg-accent-baseline inline-block"></span><span
+                                id="fibra-label">FIBRA MX — Alpha</span><span
+                                class="material-symbols-outlined text-base text-slate-400">expand_more</span>
+                        </button>
+                        <div id="fibra-menu"
+                            class="dropdown-menu absolute left-0 top-full mt-1 w-56 bg-surface border border-border-dark rounded-xl shadow-2xl z-50 py-1">
+                            <p class="text-[9px] uppercase tracking-widest text-slate-500 px-4 pt-2 pb-1 font-bold">
+                                Select FIBRA</p>
+                            <button onclick="selectFibra('FIBRA MX — Alpha')"
+                                class="w-full text-left px-4 py-2 text-sm hover:bg-white/5">FIBRA MX — Alpha</button>
+                            <button onclick="selectFibra('FIBRA Inn — Beta')"
+                                class="w-full text-left px-4 py-2 text-sm hover:bg-white/5">FIBRA Inn — Beta</button>
+                            <button onclick="selectFibra('FIBRA UNO — Gamma')"
+                                class="w-full text-left px-4 py-2 text-sm hover:bg-white/5">FIBRA UNO — Gamma</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="flex flex-1 items-center justify-center gap-3 flex-wrap">
+                    <div
+                        class="flex bg-white/5 rounded-lg p-0.5 border border-border-dark text-xs font-semibold gap-0.5">
+                        <button id="btn-baseline" class="scenario-btn px-3 py-1.5 rounded-md bg-white/10 text-white"
+                            onclick="setScenario('baseline')">Baseline</button>
+                        <button id="btn-stressed"
+                            class="scenario-btn px-3 py-1.5 rounded-md text-slate-400 hover:text-white"
+                            onclick="setScenario('stressed')">Stressed</button>
+                        <button id="btn-accel"
+                            class="scenario-btn px-3 py-1.5 rounded-md text-slate-400 hover:text-white"
+                            onclick="setScenario('accel')">Accelerated</button>
+                    </div>
+                    <span id="scenario-badge"
+                        class="scenario-pill border text-xs font-bold px-2.5 py-1 rounded-full">Baseline</span>
+                    <div class="relative">
+                        <button
+                            class="flex items-center gap-1.5 bg-white/5 hover:bg-white/10 border border-border-dark rounded-lg px-3 py-1.5 text-sm font-medium"
+                            onclick="toggleDropdown('quarter-menu')">
+                            <span class="material-symbols-outlined text-base text-slate-400">calendar_month</span><span
+                                id="quarter-label">Q1 2026</span><span
+                                class="material-symbols-outlined text-base text-slate-400">expand_more</span>
+                        </button>
+                        <div id="quarter-menu"
+                            class="dropdown-menu absolute left-0 top-full mt-1 w-36 bg-surface border border-border-dark rounded-xl shadow-2xl z-50 py-1">
+                            <button onclick="selectQuarter('Q4 2025')"
+                                class="w-full text-left px-4 py-2 text-sm hover:bg-white/5">Q4 2025</button>
+                            <button onclick="selectQuarter('Q1 2026')"
+                                class="w-full text-left px-4 py-2 text-sm hover:bg-white/5">Q1 2026</button>
+                            <button onclick="selectQuarter('Q2 2026')"
+                                class="w-full text-left px-4 py-2 text-sm hover:bg-white/5">Q2 2026</button>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-1.5 text-xs text-slate-500">
+                        <span class="material-symbols-outlined text-sm">history</span>
+                        Last run: <span id="last-run-ts" class="text-slate-400 font-medium">22 Feb 2026, 20:47</span>
+                    </div>
+                </div>
+                <div class="flex items-center gap-3 shrink-0">
+                    <button id="run-btn"
+                        class="run-btn-idle flex items-center gap-2 bg-accent-baseline hover:bg-blue-500 text-white text-sm font-bold px-4 py-2 rounded-lg"
+                        onclick="runParadox()">
+                        <span class="material-symbols-outlined text-lg" id="run-icon">play_circle</span><span
+                            id="run-label">Run PARADOX</span>
+                    </button>
+                    <div class="flex bg-white/5 rounded-lg p-0.5 border border-border-dark text-xs font-bold gap-0.5">
+                        <button id="lang-es" class="lang-btn px-2.5 py-1.5 rounded-md bg-white/10 text-white"
+                            onclick="setLang('ES')">ES</button>
+                        <button id="lang-en" class="lang-btn px-2.5 py-1.5 rounded-md text-slate-400 hover:text-white"
+                            onclick="setLang('EN')">EN</button>
+                    </div>
+                    <button class="relative p-2 text-slate-400 hover:bg-white/5 rounded-full">
+                        <span class="material-symbols-outlined">notifications</span><span
+                            class="absolute top-1.5 right-1.5 size-2 bg-rose-500 rounded-full border-2 border-surface"></span>
+                    </button>
+                    <div class="relative">
+                        <button class="flex items-center gap-2 hover:bg-white/5 rounded-lg px-2 py-1.5"
+                            onclick="toggleDropdown('user-menu')">
+                            <div class="size-8 rounded-full bg-accent-baseline flex items-center justify-center text-white text-xs font-bold border-2 border-border-dark"
+                                id="user-avatar-initials">?</div>
+                    </div>
+                    <div class="text-left hidden sm:block">
+                        <p class="text-xs font-semibold leading-none"><span id="user-display-name">Admin User</span></p>
+                        <p class="text-[10px] text-slate-500 mt-0.5"><span id="user-display-role">FIBRA Analyst</span>
+                        </p>
+                    </div>
+                    <span class="material-symbols-outlined text-sm text-slate-400">expand_more</span>
+                    </button>
+                    <div id="user-menu"
+                        class="dropdown-menu absolute right-0 top-full mt-1 w-48 bg-surface border border-border-dark rounded-xl shadow-2xl z-50 py-1">
+                        <div class="px-4 py-2 border-b border-border-dark">
+                            <p class="text-xs font-semibold"><span id="user-menu-name">Admin User</span></p>
+                            <p class="text-[10px] text-slate-500"><span id="user-menu-email">admin@fibramx.com</span>
+                            </p>
+                        </div>
+                        <button
+                            class="w-full text-left px-4 py-2 text-sm hover:bg-white/5 flex items-center gap-2"><span
+                                class="material-symbols-outlined text-base">manage_accounts</span>Profile
+                            Settings</button>
+                        <button onclick="paradoxLogout('../login/login.html')"
+                            class="w-full text-left px-4 py-2 text-sm text-rose-400 font-semibold hover:bg-white/5 flex items-center gap-2"><span
+                                class="material-symbols-outlined text-base">logout</span>Sign Out</button>
+                    </div>
+                </div>
+                <button class="p-2 text-slate-400 hover:bg-white/5 rounded-full" onclick="toggleContextPanel()">
+                    <span class="material-symbols-outlined">dock_to_right</span>
+                </button>
+        </div>
+        </header>
+
+        <!-- CONTENT AREA -->
+        <main class="flex-1 overflow-y-auto no-scrollbar p-6">
+            <!-- Breadcrumb -->
+            <div class="flex items-center gap-1.5 text-xs text-slate-500 mb-5">
+                <a href="../generated_screen_2/code.html" class="hover:text-white">Launchpad</a>
+                <span class="material-symbols-outlined text-sm">chevron_right</span>
+                <a href="../financial_metrics_dashboard/code.html" class="hover:text-white">Financial Metrics</a>
+                <span class="material-symbols-outlined text-sm">chevron_right</span>
+                <span class="text-slate-200 font-semibold">Deep-Dive</span>
+            </div>
+
+            <!-- Hero header -->
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 border-l-4 mb-6 pl-6"
+                style="border-color:var(--scenario-color)">
+                <div>
+                    <h1 class="text-3xl font-black tracking-tight">Financial KPIs &amp; Debt Profile</h1>
+                    <p class="text-sm text-slate-400 mt-1 max-w-xl">Real-time REIT performance tracking, debt
+                        obligation maturity schedules, and distribution coverage analysis.</p>
+                </div>
+                <div class="flex gap-3">
+                    <button
+                        class="flex items-center gap-2 px-5 py-2.5 bg-white/5 border border-border-dark rounded-xl font-bold text-sm hover:bg-white/10 transition-colors">
+                        <span class="material-symbols-outlined text-slate-400">download</span>Export PDF
+                    </button>
+                    <button
+                        class="flex items-center gap-2 px-5 py-2.5 bg-accent-baseline text-white rounded-xl font-bold text-sm hover:bg-blue-500 transition-colors">
+                        <span class="material-symbols-outlined">refresh</span>Recalculate
+                    </button>
+                </div>
+            </div>
+
+            <!-- Summary KPI Grid -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+                <div class="card-hover bg-surface border border-border-dark rounded-2xl p-6">
+                    <div class="flex justify-between items-start mb-4">
+                        <div class="p-2 rounded-lg bg-accent-baseline/10 text-accent-baseline"><span
+                                class="material-symbols-outlined">payments</span></div>
+                        <span class="text-emerald-400 text-xs font-black bg-emerald-500/10 px-2 py-1 rounded-full">+5.2%
+                            YoY</span>
+                    </div>
+                    <p class="text-slate-500 text-xs font-bold uppercase tracking-wider mb-1">Funds From Operations
+                        (FFO)</p>
+                    <h3 class="text-3xl font-black mb-3">$1.42B</h3>
+                    <div class="flex justify-between text-[10px] font-bold uppercase text-slate-500 mb-1">
+                        <span>Target: $1.67B</span><span>85% Achievement</span>
+                    </div>
+                    <div class="h-1.5 w-full bg-white/5 rounded-full overflow-hidden">
+                        <div class="h-full bg-accent-baseline rounded-full" style="width:85%"></div>
+                    </div>
+                </div>
+                <div class="card-hover bg-surface border border-border-dark rounded-2xl p-6">
+                    <div class="flex justify-between items-start mb-4">
+                        <div class="p-2 rounded-lg bg-blue-500/10 text-blue-400"><span
+                                class="material-symbols-outlined">account_balance_wallet</span></div>
+                        <span class="text-rose-400 text-xs font-black bg-rose-500/10 px-2 py-1 rounded-full">-1.1%
+                            YoY</span>
+                    </div>
+                    <p class="text-slate-500 text-xs font-bold uppercase tracking-wider mb-1">Adjusted FFO (AFFO)
+                    </p>
+                    <h3 class="text-3xl font-black mb-3">$1.28B</h3>
+                    <div class="flex justify-between text-[10px] font-bold uppercase text-slate-500 mb-1">
+                        <span>Target: $1.30B</span><span>98% Achievement</span>
+                    </div>
+                    <div class="h-1.5 w-full bg-white/5 rounded-full overflow-hidden">
+                        <div class="h-full bg-blue-500 rounded-full" style="width:98%"></div>
+                    </div>
+                </div>
+                <div class="card-hover bg-surface border border-border-dark rounded-2xl p-6">
+                    <div class="flex justify-between items-start mb-4">
+                        <div class="p-2 rounded-lg bg-emerald-500/10 text-emerald-400"><span
+                                class="material-symbols-outlined">trending_up</span></div>
+                        <span class="text-emerald-400 text-xs font-black bg-emerald-500/10 px-2 py-1 rounded-full">+4.5%
+                            YoY</span>
+                    </div>
+                    <p class="text-slate-500 text-xs font-bold uppercase tracking-wider mb-1">Net Operating Income
+                        (NOI)</p>
+                    <h3 class="text-3xl font-black mb-3">$2.10B</h3>
+                    <div class="flex justify-between text-[10px] font-bold uppercase text-slate-500 mb-1">
+                        <span>Target: $2.05B</span><span>102% Achievement</span>
+                    </div>
+                    <div class="h-1.5 w-full bg-white/5 rounded-full overflow-hidden">
+                        <div class="h-full bg-emerald-500 rounded-full" style="width:100%"></div>
+                    </div>
+                </div>
+                <div class="card-hover bg-surface border border-border-dark rounded-2xl p-6">
+                    <div class="flex justify-between items-start mb-4">
+                        <div class="p-2 rounded-lg bg-amber-500/10 text-amber-400"><span
+                                class="material-symbols-outlined">security</span></div>
+                        <span class="text-slate-400 text-xs font-black bg-white/5 px-2 py-1 rounded-full">Stable</span>
+                    </div>
+                    <p class="text-slate-500 text-xs font-bold uppercase tracking-wider mb-1">Debt Service Coverage
+                        (DSCR)</p>
+                    <h3 class="text-3xl font-black mb-3">3.8x</h3>
+                    <div class="flex justify-between text-[10px] font-bold uppercase text-slate-500 mb-1"><span>Min
+                            Target: 2.5x</span><span>Safe Margin</span></div>
+                    <div class="h-1.5 w-full bg-white/5 rounded-full overflow-hidden">
+                        <div class="h-full bg-amber-500 rounded-full" style="width:76%"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Two-column layout -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+                <!-- Left: Debt Maturity + KPI Table -->
+                <div class="lg:col-span-2 space-y-4">
+                    <!-- Debt Maturity Chart -->
+                    <div class="card-hover bg-surface border border-border-dark rounded-2xl p-6">
+                        <div class="flex justify-between items-center mb-6">
+                            <div>
+                                <h3 class="text-base font-bold">Debt Maturity Profile</h3>
+                                <p class="text-xs text-slate-500 mt-0.5">Scheduled principal repayments by year ($
+                                    millions)</p>
+                            </div>
+                            <div class="flex items-center gap-4 text-xs font-bold">
+                                <div class="flex items-center gap-1.5"><span
+                                        class="size-2.5 rounded-full bg-accent-baseline"></span><span>Fixed
+                                        Rate</span></div>
+                                <div class="flex items-center gap-1.5"><span
+                                        class="size-2.5 rounded-full bg-white/25"></span><span>Floating Rate</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="h-56 flex items-end gap-4 px-4">
+                            <div class="flex-1 flex flex-col items-center gap-2">
+                                <div class="w-full flex flex-col-reverse h-full rounded-t-lg overflow-hidden">
+                                    <div class="bg-white/15 h-[10%] chart-bar-hover"></div>
+                                    <div class="bg-accent-baseline h-[20%] chart-bar-hover"></div>
+                                </div><span class="text-[10px] font-bold text-slate-500">2024</span>
+                            </div>
+                            <div class="flex-1 flex flex-col items-center gap-2">
+                                <div class="w-full flex flex-col-reverse h-full rounded-t-lg overflow-hidden">
+                                    <div class="bg-white/15 h-[15%] chart-bar-hover"></div>
+                                    <div class="bg-accent-baseline h-[35%] chart-bar-hover"></div>
+                                </div><span class="text-[10px] font-bold text-slate-500">2025</span>
+                            </div>
+                            <div class="flex-1 flex flex-col items-center gap-2">
+                                <div class="w-full flex flex-col-reverse h-full rounded-t-lg overflow-hidden">
+                                    <div class="bg-amber-400 h-[85%] chart-bar-hover"></div>
+                                </div><span class="text-[10px] font-bold text-amber-400">2026</span>
+                            </div>
+                            <div class="flex-1 flex flex-col items-center gap-2">
+                                <div class="w-full flex flex-col-reverse h-full rounded-t-lg overflow-hidden">
+                                    <div class="bg-white/15 h-[40%] chart-bar-hover"></div>
+                                    <div class="bg-accent-baseline h-[15%] chart-bar-hover"></div>
+                                </div><span class="text-[10px] font-bold text-slate-500">2027</span>
+                            </div>
+                            <div class="flex-1 flex flex-col items-center gap-2">
+                                <div class="w-full flex flex-col-reverse h-full rounded-t-lg overflow-hidden">
+                                    <div class="bg-accent-baseline h-[30%] chart-bar-hover"></div>
+                                </div><span class="text-[10px] font-bold text-slate-500">2028</span>
+                            </div>
+                            <div class="flex-1 flex flex-col items-center gap-2">
+                                <div class="w-full flex flex-col-reverse h-full rounded-t-lg overflow-hidden">
+                                    <div class="bg-white/15 h-[5%] chart-bar-hover"></div>
+                                    <div class="bg-accent-baseline h-[65%] chart-bar-hover"></div>
+                                </div><span class="text-[10px] font-bold text-slate-500">2029</span>
+                            </div>
+                            <div class="flex-1 flex flex-col items-center gap-2">
+                                <div class="w-full flex flex-col-reverse h-full rounded-t-lg overflow-hidden">
+                                    <div class="bg-white/15 h-[25%] chart-bar-hover"></div>
+                                    <div class="bg-accent-baseline h-[45%] chart-bar-hover"></div>
+                                </div><span class="text-[10px] font-bold text-slate-500">2030+</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- KPI Breakdown Table -->
+                    <div class="card-hover bg-surface border border-border-dark rounded-2xl overflow-hidden">
+                        <div class="p-6 border-b border-border-dark flex justify-between items-center">
+                            <h3 class="text-base font-bold">KPI Breakdown</h3>
+                            <div class="flex gap-2">
+                                <button class="p-2 hover:bg-white/5 rounded-lg text-slate-400"><span
+                                        class="material-symbols-outlined">filter_list</span></button>
+                                <button class="p-2 hover:bg-white/5 rounded-lg text-slate-400"><span
+                                        class="material-symbols-outlined">more_vert</span></button>
+                            </div>
+                        </div>
+                        <table class="w-full text-left">
+                            <thead class="border-b border-border-dark">
+                                <tr>
+                                    <th class="px-6 py-4 text-xs font-bold uppercase tracking-wider text-slate-500">
+                                        Metric</th>
+                                    <th class="px-6 py-4 text-xs font-bold uppercase tracking-wider text-slate-500">
+                                        Actuals</th>
+                                    <th class="px-6 py-4 text-xs font-bold uppercase tracking-wider text-slate-500">
+                                        Growth Plan</th>
+                                    <th class="px-6 py-4 text-xs font-bold uppercase tracking-wider text-slate-500">
+                                        Status</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-border-dark">
+                                <tr class="hover:bg-white/3">
+                                    <td class="px-6 py-4">
+                                        <div class="flex flex-col"><span class="font-bold">Same-Store
+                                                NOI</span><span class="text-xs text-slate-500">Organic growth of
+                                                core property</span></div>
+                                    </td>
+                                    <td class="px-6 py-4 font-bold">4.2%</td>
+                                    <td class="px-6 py-4">
+                                        <div class="w-32 h-1.5 bg-white/10 rounded-full overflow-hidden">
+                                            <div class="bg-emerald-500 h-full" style="width:75%"></div>
+                                        </div>
+                                    </td>
+                                    <td class="px-6 py-4"><span
+                                            class="flex items-center gap-1.5 text-xs font-bold text-emerald-400"><span
+                                                class="size-1.5 rounded-full bg-emerald-400 animate-pulse"></span>On
+                                            Track</span></td>
+                                </tr>
+                                <tr class="hover:bg-white/3">
+                                    <td class="px-6 py-4">
+                                        <div class="flex flex-col"><span class="font-bold">Dividend Payout
+                                                Ratio</span><span class="text-xs text-slate-500">Percentage of AFFO
+                                                distributed</span></div>
+                                    </td>
+                                    <td class="px-6 py-4 font-bold">78.5%</td>
+                                    <td class="px-6 py-4">
+                                        <div class="w-32 h-1.5 bg-white/10 rounded-full overflow-hidden">
+                                            <div class="bg-accent-baseline h-full" style="width:85%"></div>
+                                        </div>
+                                    </td>
+                                    <td class="px-6 py-4"><span
+                                            class="flex items-center gap-1.5 text-xs font-bold text-slate-400"><span
+                                                class="size-1.5 rounded-full bg-slate-400"></span>Neutral</span>
+                                    </td>
+                                </tr>
+                                <tr class="hover:bg-white/3">
+                                    <td class="px-6 py-4">
+                                        <div class="flex flex-col"><span class="font-bold">Weighted Avg Debt
+                                                Term</span><span class="text-xs text-slate-500">Duration until
+                                                facilities expire</span></div>
+                                    </td>
+                                    <td class="px-6 py-4 font-bold">6.8 Years</td>
+                                    <td class="px-6 py-4">
+                                        <div class="w-32 h-1.5 bg-white/10 rounded-full overflow-hidden">
+                                            <div class="bg-amber-500 h-full" style="width:45%"></div>
+                                        </div>
+                                    </td>
+                                    <td class="px-6 py-4"><span
+                                            class="flex items-center gap-1.5 text-xs font-bold text-rose-400"><span
+                                                class="size-1.5 rounded-full bg-rose-400"></span>Attention</span>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Right: Coverage trend + Analyst Notes + Capital Structure -->
+                <div class="space-y-4">
+                    <div class="card-hover bg-surface border border-border-dark rounded-2xl p-5">
+                        <h3 class="text-sm font-bold mb-1">Coverage Trend</h3>
+                        <p class="text-xs text-slate-500 mb-4">Historical AFFO Coverage Ratio</p>
+                        <div class="h-40 w-full relative">
+                            <svg class="w-full h-full" preserveAspectRatio="none" viewBox="0 0 100 50">
+                                <path fill="rgba(59,130,246,0.08)" d="M0 45 Q 25 35, 50 38 T 100 15 L 100 50 L 0 50 Z">
+                                </path>
+                                <path fill="none" stroke="#3b82f6" stroke-width="1.5" d="M0 45 Q 25 35, 50 38 T 100 15">
+                                </path>
+                                <circle fill="#3b82f6" cx="100" cy="15" r="2.5"></circle>
+                            </svg>
+                            <div
+                                class="absolute top-0 right-0 bg-accent-baseline text-white text-[10px] font-bold px-2 py-1 rounded shadow-lg">
+                                1.25x (Current)</div>
+                            <div
+                                class="absolute bottom-0 left-0 w-full flex justify-between px-1 border-t border-border-dark pt-1">
+                                <span class="text-[9px] font-bold text-slate-500">Q1 23</span>
+                                <span class="text-[9px] font-bold text-slate-500">Q2 23</span>
+                                <span class="text-[9px] font-bold text-slate-500">Q3 23</span>
+                                <span class="text-[9px] font-bold text-slate-500">Q4 23</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-hover bg-accent-baseline/5 border border-accent-baseline/20 rounded-2xl p-5">
+                        <div class="flex items-center gap-3 mb-4">
+                            <span class="material-symbols-outlined text-accent-baseline">tips_and_updates</span>
+                            <h3 class="font-bold">Analyst Notes</h3>
+                        </div>
+                        <div class="space-y-3">
+                            <div class="p-3 bg-white/5 rounded-xl border border-border-dark">
+                                <p class="text-xs font-bold text-slate-500 mb-1 uppercase">Debt Refinancing</p>
+                                <p class="text-sm font-medium text-slate-300">Recommend hedging remaining 2025
+                                    floating-rate debt to lock in current rates.</p>
+                            </div>
+                            <div class="p-3 bg-white/5 rounded-xl border border-border-dark">
+                                <p class="text-xs font-bold text-slate-500 mb-1 uppercase">NOI Growth</p>
+                                <p class="text-sm font-medium text-slate-300">Industrial portfolio performing 120bps
+                                    above peer average in primary markets.</p>
+                            </div>
+                        </div>
+                        <button
+                            class="w-full mt-4 py-2.5 bg-white/8 hover:bg-white/15 text-white text-xs font-bold rounded-lg transition-colors">View
+                            Full Analysis</button>
+                    </div>
+                    <div class="card-hover bg-surface border border-border-dark rounded-2xl p-5">
+                        <h4 class="text-xs font-bold uppercase tracking-widest text-slate-500 mb-4">Capital
+                            Structure</h4>
+                        <div class="space-y-3">
+                            <div class="flex justify-between items-center"><span class="text-sm text-slate-400">Market
+                                    Cap</span><span class="text-sm font-bold">$12.4B</span></div>
+                            <div class="flex justify-between items-center"><span
+                                    class="text-sm text-slate-400">Enterprise Value</span><span
+                                    class="text-sm font-bold">$18.9B</span></div>
+                            <div class="flex justify-between items-center"><span class="text-sm text-slate-400">Net
+                                    Debt / EBITDA</span><span class="text-sm font-bold text-emerald-400">5.4x</span>
+                            </div>
+                            <div class="pt-2">
+                                <div class="w-full h-2 flex rounded-full overflow-hidden">
+                                    <div class="bg-accent-baseline w-[65%]" title="Equity"></div>
+                                    <div class="bg-white/20 w-[35%]" title="Debt"></div>
+                                </div>
+                                <div class="flex justify-between text-[10px] font-bold text-slate-500 mt-2">
+                                    <span>65% Equity</span><span>35% Debt</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- RIGHT CONTEXT PANEL -->
+    <aside id="context-panel" class="bg-surface border-l border-border-dark flex flex-col z-20 overflow-hidden">
+        <div class="panel-inner flex flex-col h-full">
+            <div class="flex items-center justify-between px-5 py-4 border-b border-border-dark shrink-0">
+                <div>
+                    <p class="text-sm font-bold">Run Context</p>
+                    <p class="text-[10px] text-slate-500 mt-0.5">PARADOX Engine • Q1 2026</p>
+                </div>
+                <button onclick="toggleContextPanel()"
+                    class="p-1.5 text-slate-400 hover:text-white hover:bg-white/5 rounded-lg"><span
+                        class="material-symbols-outlined text-lg">close</span></button>
+            </div>
+            <div class="flex-1 overflow-y-auto no-scrollbar p-5 space-y-5">
+                <div>
+                    <p class="text-[10px] uppercase tracking-widest text-slate-500 font-bold mb-3">Run Metadata</p>
+                    <div class="bg-white/3 rounded-xl border border-border-dark divide-y divide-border-dark text-xs">
+                        <div class="flex justify-between px-4 py-2.5"><span class="text-slate-500">Run
+                                ID</span><span class="font-mono text-slate-300">RUN-2026-0441</span></div>
+                        <div class="flex justify-between px-4 py-2.5"><span class="text-slate-500">Scenario</span><span
+                                id="panel-scenario"
+                                class="font-semibold scenario-pill border rounded-full px-2 py-0.5 text-[10px]">Baseline</span>
+                        </div>
+                        <div class="flex justify-between px-4 py-2.5"><span class="text-slate-500">Quarter</span><span
+                                class="text-slate-300">Q1 2026</span>
+                        </div>
+                        <div class="flex justify-between px-4 py-2.5"><span class="text-slate-500">Status</span><span
+                                class="text-emerald-400 font-semibold flex items-center gap-1"><span
+                                    class="size-1.5 rounded-full bg-emerald-400 inline-block"></span>Complete</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </aside>
+    </div>
+    <div id="dropdown-overlay" class="fixed inset-0 z-40 hidden" onclick="closeAllDropdowns()"></div>
+    <script>
+        const scenarioMeta = { baseline: { label: 'Baseline', cls: 'scenario-baseline', btnId: 'btn-baseline', runColor: '#3b82f6' }, stressed: { label: 'Stressed', cls: 'scenario-stressed', btnId: 'btn-stressed', runColor: '#f59e0b' }, accel: { label: 'Accelerated', cls: 'scenario-accel', btnId: 'btn-accel', runColor: '#10b981' } };
+        let currentScenario = 'baseline';
+        function setScenario(key) { const meta = scenarioMeta[key]; if (!meta) return; currentScenario = key; document.getElementById('app-body').className = document.getElementById('app-body').className.replace(/scenario-\w+/, meta.cls); document.getElementById('scenario-badge').textContent = meta.label; document.getElementById('panel-scenario').textContent = meta.label; document.querySelectorAll('.scenario-btn').forEach(b => { b.classList.remove('bg-white/10', 'text-white'); b.classList.add('text-slate-400') }); const ab = document.getElementById(meta.btnId); ab.classList.add('bg-white/10', 'text-white'); ab.classList.remove('text-slate-400'); document.getElementById('run-btn').style.backgroundColor = meta.runColor; }
+        function selectFibra(name) { document.getElementById('fibra-label').textContent = name; closeAllDropdowns(); }
+        function selectQuarter(q) { document.getElementById('quarter-label').textContent = q; closeAllDropdowns(); }
+        function setLang(lang) { document.querySelectorAll('.lang-btn').forEach(b => { b.classList.remove('bg-white/10', 'text-white'); b.classList.add('text-slate-400') }); const a = document.getElementById('lang-' + lang.toLowerCase()); a.classList.add('bg-white/10', 'text-white'); a.classList.remove('text-slate-400'); }
+        function runParadox() { const btn = document.getElementById('run-btn'), icon = document.getElementById('run-icon'), lbl = document.getElementById('run-label'); btn.disabled = true; icon.classList.add('icon-spin'); lbl.textContent = 'Running…'; btn.classList.remove('run-btn-idle'); setTimeout(() => { icon.classList.remove('icon-spin'); icon.textContent = 'check_circle'; lbl.textContent = 'Complete'; setTimeout(() => { icon.textContent = 'play_circle'; lbl.textContent = 'Run PARADOX'; btn.disabled = false; btn.classList.add('run-btn-idle'); }, 2500); }, 3000); }
+        const sidebar = document.getElementById('sidebar');
+        document.getElementById('sidebar-toggle').addEventListener('click', () => { sidebar.classList.toggle('collapsed'); document.getElementById('sidebar-toggle-icon').textContent = sidebar.classList.contains('collapsed') ? 'menu' : 'menu_open'; });
+        function toggleContextPanel() { document.getElementById('context-panel').classList.toggle('open'); }
+        function toggleDropdown(id) { const menu = document.getElementById(id), overlay = document.getElementById('dropdown-overlay'), isOpen = menu.classList.contains('open'); closeAllDropdowns(); if (!isOpen) { menu.classList.add('open'); overlay.classList.remove('hidden'); } }
+        function closeAllDropdowns() { document.querySelectorAll('.dropdown-menu').forEach(m => m.classList.remove('open')); document.getElementById('dropdown-overlay').classList.add('hidden'); }
+    </script>
+    <script>
+        (function () { var s = paradoxGetSession(); if (s) { paradoxPopulateProfile(s); } })();
+    </script>
+</body>
+
+</html>

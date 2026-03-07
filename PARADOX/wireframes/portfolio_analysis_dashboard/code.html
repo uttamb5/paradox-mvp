@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en" class="dark">
 
 <head>
@@ -6,6 +6,8 @@
     <meta content="width=device-width,initial-scale=1.0" name="viewport" />
     <title>PARADOX | Portfolio Analysis</title>
     <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script src="../login/auth.js"></script>
+    <script>(function () { if (!paradoxGetSession()) window.location.replace("../login/login.html"); })();</script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap"
         rel="stylesheet" />
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
@@ -284,17 +286,16 @@
                     <div class="relative">
                         <button class="flex items-center gap-2 hover:bg-white/5 rounded-lg px-2 py-1.5"
                             onclick="ddt('um')">
-                            <div class="size-8 rounded-full bg-white/10 overflow-hidden border-2 border-border-dark">
-                                <img alt="User" class="w-full h-full object-cover"
-                                    src="https://lh3.googleusercontent.com/aida-public/AB6AXuCHfA6czbjMExMLlK6J9T5x6jeiMSnjjlmg0prxqPiY3qf-629Hbkr0qpFEuxlmyzC7KJHTcQVIUfJSrOfhPln-k8YiYSOosmPOol81WlCr_wiQqFaK3XoJiTkpb0GRancTAg4nf07eCflEBAFzeUAQ82_kxvihVos13jqv-f7dKWMgZmtAAVnu_I7N4juI5bQCpjMZ-Wi2zWVq6DxuaMyUbPDDXM6pYK4lUaAWxyXkl1g1QaRGCxNlvWDFBwnitbKSUHp0k5G1hew" />
-                            </div>
-                            <span class="text-xs font-semibold hidden sm:block">Admin User</span><span
+                            <div class="size-8 rounded-full bg-accent-baseline flex items-center justify-center text-white text-xs font-bold border-2 border-border-dark"
+                                id="user-avatar-initials">?</div>
+                            <span class="text-xs font-semibold hidden sm:block"><span id="user-display-name">Admin
+                                    User</span></span><span
                                 class="material-symbols-outlined text-sm text-slate-400">expand_more</span>
                         </button>
                         <div id="um"
                             class="dm absolute right-0 top-full mt-1 w-48 bg-surface border border-border-dark rounded-xl shadow-2xl z-50 py-1">
-                            <button
-                                class="w-full text-left px-4 py-2 text-sm hover:bg-white/5 flex items-center gap-2"><span
+                            <button onclick="paradoxLogout('../login/login.html')"
+                                class="w-full text-left px-4 py-2 text-sm text-rose-400 font-semibold hover:bg-white/5 flex items-center gap-2"><span
                                     class="material-symbols-outlined text-base">logout</span>Sign Out</button>
                         </div>
                     </div>
@@ -569,6 +570,9 @@
         function tcp() { document.getElementById('cp').classList.toggle('open'); }
         function ddt(id) { const m = document.getElementById(id), o = document.getElementById('ov'), op = m.classList.contains('open'); cad(); if (!op) { m.classList.add('open'); o.classList.remove('hidden'); } }
         function cad() { document.querySelectorAll('.dm').forEach(m => m.classList.remove('open')); document.getElementById('ov').classList.add('hidden'); }
+    </script>
+    <script>
+        (function () { var s = paradoxGetSession(); if (s) { paradoxPopulateProfile(s); } })();
     </script>
 </body>
 
