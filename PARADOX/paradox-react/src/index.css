@@ -1,0 +1,94 @@
+@import "tailwindcss";
+
+@theme {
+  --color-primary: #0f1729;
+  --color-primary-hover: #1a2744;
+  --color-accent-baseline: #3b82f6;
+  --color-accent-stressed: #f59e0b;
+  --color-accent-accel: #10b981;
+  --color-background-dark: #10131c;
+  --color-surface: #1b1f2d;
+  --color-border-dark: #252a3a;
+
+  --font-display: "Inter", "sans-serif";
+
+  --background-image-glass: linear-gradient(135deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0));
+}
+
+@utility glass-card {
+  background-color: var(--color-surface) / 40%;
+  backdrop-filter: blur(24px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 1rem;
+}
+
+@utility onboarding-input {
+  width: 100%;
+  background-color: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--color-border-dark);
+  border-radius: 0.5rem;
+  padding: 0.75rem 1rem;
+  font-size: 0.875rem;
+  color: #f1f5f9;
+  transition-property: all;
+  transition-duration: 200ms;
+
+  &:focus {
+    outline: none;
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-accent-baseline) 50%, transparent);
+  }
+}
+
+select.onboarding-input {
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%2364748b'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7' /%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 1rem center;
+  background-size: 1.25rem;
+  padding-right: 2.5rem;
+}
+
+select.onboarding-input option {
+  background-color: #1b1f2d;
+  color: #f1f5f9;
+}
+
+@utility btn-primary {
+  background-color: var(--color-accent-baseline);
+  color: white;
+  font-weight: bold;
+  padding: 0.75rem 1.5rem;
+  border-radius: 0.5rem;
+  transition-property: all;
+
+  &:hover {
+    background-color: #3b82f6;
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}
+
+@utility btn-secondary {
+  background-color: rgba(255, 255, 255, 0.05);
+  color: white;
+  font-weight: bold;
+  padding: 0.75rem 1.5rem;
+  border-radius: 0.5rem;
+  border: 1px solid var(--color-border-dark);
+  transition-property: all;
+
+  &:hover {
+    background-color: rgba(255, 255, 255, 0.1);
+  }
+}
+
+@layer base {
+  body {
+    background-color: var(--color-background-dark);
+    color: #f1f5f9;
+    font-family: var(--font-display);
+  }
+}
