@@ -130,6 +130,10 @@ const SubmitBtn = styled.button`
   &:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3); }
 `;
 
+import { useAuth } from '../context/AuthContext';
+
+// ... (styled components unchanged)
+
 const Signup = () => {
   const [formData, setFormData] = useState({
     firstName: '',
@@ -139,15 +143,28 @@ const Signup = () => {
     org: 'FIBRA MX'
   });
   const [error, setError] = useState('');
+  const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
+  const { signup } = useAuth();
 
-  const handleSignup = (e) => {
+  const handleSignup = async (e) => {
     e.preventDefault();
-    const result = paradoxRegisterUser(formData);
-    if (result.ok) {
+    setError('');
+    setLoading(true);
+
+    try {
+      await signup(formData.email, formData.password, {
+        firstName: formData.firstName,
+        lastName: formData.lastName,
+        org: formData.org
+      });
+      // Supabase usually requires email verification by default.
+      // We'll show a message or just redirect if auto-confirm is on.
+      alert('Registration successful! Please check your email for verification.');
       navigate('/login');
-    } else {
-      setError(result.error);
+    } catch (err) {
+      setError(err.message || 'Could not create account');
+      setLoading(false);
     }
   };
 
@@ -161,7 +178,7 @@ const Signup = () => {
           </div>
           <h1>Join the Future of FIBRA Intelligence.</h1>
           <p>
-            Scale your real estate operations with an automated MVP that handles the complexity of ESG, Financials, and Risk Management 24/7.
+            Scale your real estate operations with an automated platform that handles the complexity of ESG, Financials, and Risk Management 24/7.
           </p>
         </div>
       </BrandSection>

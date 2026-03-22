@@ -2,7 +2,6 @@
 import React, { useState, useEffect } from 'react';
 import styled from 'styled-components';
 import { useNavigate } from 'react-router-dom';
-import { paradoxGetSession, paradoxClearSession, getInitials } from '../utils/auth';
 
 const HeaderContainer = styled.header`
   height: 64px;
@@ -149,25 +148,28 @@ const UserMenu = styled.div`
   }
 `;
 
+import { useAuth } from '../context/AuthContext';
+import { getInitials } from '../utils/auth';
+
 const Header = () => {
   const [scenario, setScenario] = useState('baseline');
   const [isRunning, setIsRunning] = useState(false);
   const [showUserMenu, setShowUserMenu] = useState(false);
-  const [session, setSession] = useState(null);
+  const { profile, logout } = useAuth();
   const navigate = useNavigate();
-
-  useEffect(() => {
-    setSession(paradoxGetSession());
-  }, []);
 
   const handleRun = () => {
     setIsRunning(true);
     setTimeout(() => setIsRunning(false), 3000);
   };
 
-  const handleLogout = () => {
-    paradoxClearSession();
-    navigate('/login');
+  const handleLogout = async () => {
+    try {
+      await logout();
+      navigate('/login');
+    } catch (err) {
+      console.error('Logout failed:', err);
+    }
   };
 
   const colors = {
@@ -176,7 +178,7 @@ const Header = () => {
     accel: '#10b981'
   };
 
-  const initials = session ? getInitials(`${session.firstName} ${session.lastName}`) : '??';
+  const initials = profile ? getInitials(`${profile.first_name} ${profile.last_name}`) : '??';
 
   return (
     <HeaderContainer>
@@ -218,14 +220,14 @@ const Header = () => {
         <UserProfileWrapper>
           <UserProfile onClick={() => setShowUserMenu(!showUserMenu)}>
             <Avatar style={{ background: colors[scenario] }}>{initials}</Avatar>
-            <span style={{ fontSize: '0.75rem', fontWeight: 600, color: 'white' }}>{session?.firstName || 'User'}</span>
+            <span style={{ fontSize: '0.75rem', fontWeight: 600, color: 'white' }}>{profile?.first_name || 'User'}</span>
             <span className="material-symbols-outlined" style={{ fontSize: '1rem', color: '#64748b' }}>expand_more</span>
           </UserProfile>
           {showUserMenu && (
             <UserMenu onMouseLeave={() => setShowUserMenu(false)}>
               <div className="info">
-                <span className="name">{session?.firstName} {session?.lastName}</span>
-                <span className="email">{session?.email}</span>
+                <span className="name">{profile?.first_name} {profile?.last_name}</span>
+                <span className="email">{profile?.email || 'Authenticated'}</span>
               </div>
               <button><span className="material-symbols-outlined">person</span> Profile Settings</button>
               <button className="logout" onClick={handleLogout}><span className="material-symbols-outlined">logout</span> Sign Out</button>

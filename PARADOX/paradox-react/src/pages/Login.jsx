@@ -147,28 +147,30 @@ const ErrorMsg = styled.div`
   gap: 0.5rem;
 `;
 
+import { useAuth } from '../context/AuthContext';
+
+// ... (styled components unchanged)
+
 const Login = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
+  const { login } = useAuth();
 
-  const handleLogin = (e) => {
+  const handleLogin = async (e) => {
     e.preventDefault();
     setError('');
     setLoading(true);
 
-    setTimeout(() => {
-      const user = paradoxFindUser(email, password);
-      if (user) {
-        paradoxSaveSession(user);
-        navigate('/launchpad');
-      } else {
-        setError('Invalid email or password');
-        setLoading(false);
-      }
-    }, 1000);
+    try {
+      await login(email, password);
+      navigate('/launchpad');
+    } catch (err) {
+      setError(err.message || 'Invalid email or password');
+      setLoading(false);
+    }
   };
 
   return (

@@ -4,7 +4,7 @@ import { useNavigate } from 'react-router-dom';
 const RoleSelection = () => {
   const navigate = useNavigate();
   return (
-    <div className="min-h-screen bg-background-dark text-white flex items-center justify-center p-8">
+    <div className="flex items-center justify-center p-4">
       <div className="max-w-4xl w-full grid grid-cols-1 md:grid-cols-2 gap-8">
         <button
           onClick={() => navigate('/onboarding/fibra-exec/step-1')}

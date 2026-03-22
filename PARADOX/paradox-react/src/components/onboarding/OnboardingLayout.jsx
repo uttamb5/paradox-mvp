@@ -1,21 +1,26 @@
-import React from 'react';
+import React, { useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import AutoSaveIndicator from './AutoSaveIndicator';
 import ProgressBar from './ProgressBar';
 
 const OnboardingLayout = ({ children, currentStep, totalSteps, stepTitles }) => {
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [currentStep]);
+
   return (
     <div className="min-h-screen bg-background-dark text-slate-100 font-display flex flex-col p-4 overflow-x-hidden">
       {/* Header */}
       <header className="flex items-center justify-between mb-4 shrink-0">
-        <div className="flex items-center gap-3">
+        <Link to="/" className="flex items-center gap-3 no-underline hover:opacity-80 transition-opacity">
           <div className="size-10 rounded-lg bg-white/10 flex items-center justify-center">
             <span className="material-symbols-outlined text-white text-2xl">blur_on</span>
           </div>
           <div>
-            <p className="text-lg font-black leading-none tracking-tight">PARADOX</p>
+            <p className="text-lg font-black leading-none tracking-tight text-white">PARADOX</p>
             <p className="text-[10px] text-slate-500 uppercase tracking-widest mt-1">Enterprise Onboarding</p>
           </div>
-        </div>
+        </Link>
         <AutoSaveIndicator />
       </header>
 

@@ -2,7 +2,7 @@
 import React from 'react';
 import styled from 'styled-components';
 import { useNavigate, Link } from 'react-router-dom';
-import { paradoxGetSession } from '../utils/auth';
+import { useAuth } from '../context/AuthContext';
 
 const LaunchContainer = styled.div`
   min-height: calc(100vh - 4rem);
@@ -92,16 +92,16 @@ const ModuleCard = styled(Link)`
 `;
 
 const Launchpad = () => {
-    const session = paradoxGetSession();
+    const { profile } = useAuth();
 
     return (
         <LaunchContainer>
             <LaunchCard>
                 <WelcomeSection>
                     <div className="logo">PX</div>
-                    <h1>Welcome back, {session?.firstName || 'User'}</h1>
+                    <h1>Welcome back, {profile?.first_name || 'User'}</h1>
                     <p>
-                        Your strategic MVP for FIBRA portfolio management, risk analysis, and ESG compliance.
+                        Your strategic platform for FIBRA portfolio management, risk analysis, and ESG compliance.
                         Select a module below to begin your analysis.
                     </p>
                 </WelcomeSection>
@@ -156,7 +156,7 @@ const Launchpad = () => {
                         <span>Start Analyzing</span>
                         <span className="material-symbols-outlined">arrow_forward</span>
                     </Link>
-                    <p style={{ marginTop: '1rem', fontSize: '10px', color: '#475569', fontWeight: 800, textTransform: 'uppercase', trackingWidest: '0.1em' }}>Version 2.0.0 — React MVP</p>
+                    <p style={{ marginTop: '1rem', fontSize: '10px', color: '#475569', fontWeight: 800, textTransform: 'uppercase', trackingWidest: '0.1em' }}>Version 2.0.0 — PARADOX</p>
                 </div>
             </LaunchCard>
         </LaunchContainer>

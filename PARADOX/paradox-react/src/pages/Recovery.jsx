@@ -153,96 +153,106 @@ const SuccessMsg = styled.div`
   }
 `;
 
+import { useAuth } from '../context/AuthContext';
+
+// ... (styled components unchanged)
+
 const Recovery = () => {
-    const [email, setEmail] = useState('');
-    const [submitted, setSubmitted] = useState(false);
-    const [loading, setLoading] = useState(false);
+  const [email, setEmail] = useState('');
+  const [submitted, setSubmitted] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
+  const { recovery } = useAuth();
 
-    const handleRecovery = (e) => {
-        e.preventDefault();
-        setLoading(true);
+  const handleRecovery = async (e) => {
+    e.preventDefault();
+    setLoading(true);
+    setError('');
 
-        // Simulate API call
-        setTimeout(() => {
-            setLoading(false);
-            setSubmitted(true);
-        }, 1500);
-    };
+    try {
+      await recovery(email);
+      setSubmitted(true);
+    } catch (err) {
+      setError(err.message || 'Could not process recovery');
+    } finally {
+      setLoading(false);
+    }
+  };
 
-    return (
-        <AuthContainer>
-            <BrandSection>
-                <div className="content">
-                    <div className="logo-large">
-                        <span className="material-symbols-outlined">blur_on</span>
-                        PARADOX
-                    </div>
-                    <h1>Reclaim Your Command Center.</h1>
-                    <p>
-                        Forgot your credentials? No problem. Provide your professional email and we'll send a secure link to reset your access in seconds.
-                    </p>
-                </div>
-            </BrandSection>
+  return (
+    <AuthContainer>
+      <BrandSection>
+        <div className="content">
+          <div className="logo-large">
+            <span className="material-symbols-outlined">blur_on</span>
+            PARADOX
+          </div>
+          <h1>Reclaim Your Command Center.</h1>
+          <p>
+            Forgot your credentials? No problem. Provide your professional email and we'll send a secure link to reset your access in seconds.
+          </p>
+        </div>
+      </BrandSection>
 
-            <FormSection>
-                <AuthCard>
-                    <LogoMobile>
-                        <div className="box"><span className="material-symbols-outlined">blur_on</span></div>
-                        <div className="text">PARADOX</div>
-                    </LogoMobile>
+      <FormSection>
+        <AuthCard>
+          <LogoMobile>
+            <div className="box"><span className="material-symbols-outlined">blur_on</span></div>
+            <div className="text">PARADOX</div>
+          </LogoMobile>
 
-                    {!submitted ? (
-                        <>
-                            <div style={{ marginBottom: '1rem' }}>
-                                <h2 style={{ fontSize: '1.5rem', fontWeight: 800, marginBottom: '0.25rem', color: 'white' }}>Password Recovery</h2>
-                                <p style={{ fontSize: '0.875rem', color: '#94a3b8' }}>Secure identity verification</p>
-                            </div>
+          {!submitted ? (
+            <>
+              <div style={{ marginBottom: '1rem' }}>
+                <h2 style={{ fontSize: '1.5rem', fontWeight: 800, marginBottom: '0.25rem', color: 'white' }}>Password Recovery</h2>
+                <p style={{ fontSize: '0.875rem', color: '#94a3b8' }}>Secure identity verification</p>
+              </div>
 
-                            <form onSubmit={handleRecovery}>
-                                <InputGroup>
-                                    <label>Professional Email</label>
-                                    <div className="relative">
-                                        <span className="material-symbols-outlined icon">mail</span>
-                                        <input
-                                            type="email"
-                                            placeholder="analyst@fibramx.com"
-                                            value={email}
-                                            onChange={(e) => setEmail(e.target.value)}
-                                            required
-                                        />
-                                    </div>
-                                </InputGroup>
+              <form onSubmit={handleRecovery}>
+                <InputGroup>
+                  <label>Professional Email</label>
+                  <div className="relative">
+                    <span className="material-symbols-outlined icon">mail</span>
+                    <input
+                      type="email"
+                      placeholder="analyst@fibramx.com"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      required
+                    />
+                  </div>
+                </InputGroup>
 
-                                <SubmitBtn type="submit" disabled={loading}>
-                                    {loading ? 'Processing...' : (
-                                        <>
-                                            Send Reset Link
-                                            <span className="material-symbols-outlined" style={{ fontSize: '18px' }}>send</span>
-                                        </>
-                                    )}
-                                </SubmitBtn>
-                            </form>
-                        </>
-                    ) : (
-                        <SuccessMsg>
-                            <div className="icon-box">
-                                <span className="material-symbols-outlined">mark_email_read</span>
-                            </div>
-                            <h2 style={{ fontSize: '1.5rem', fontWeight: 800, marginBottom: '0.5rem', color: 'white' }}>Link Sent</h2>
-                            <p style={{ fontSize: '0.875rem', color: '#94a3b8', marginBottom: '1.5rem', lineHeight: '1.5' }}>
-                                Check your inbox at <span style={{ color: 'white', fontWeight: 600 }}>{email}</span> for instructions to reset your password.
-                            </p>
-                        </SuccessMsg>
-                    )}
+                <SubmitBtn type="submit" disabled={loading}>
+                  {loading ? 'Processing...' : (
+                    <>
+                      Send Reset Link
+                      <span className="material-symbols-outlined" style={{ fontSize: '18px' }}>send</span>
+                    </>
+                  )}
+                </SubmitBtn>
+              </form>
+            </>
+          ) : (
+            <SuccessMsg>
+              <div className="icon-box">
+                <span className="material-symbols-outlined">mark_email_read</span>
+              </div>
+              <h2 style={{ fontSize: '1.5rem', fontWeight: 800, marginBottom: '0.5rem', color: 'white' }}>Link Sent</h2>
+              <p style={{ fontSize: '0.875rem', color: '#94a3b8', marginBottom: '1.5rem', lineHeight: '1.5' }}>
+                Check your inbox at <span style={{ color: 'white', fontWeight: 600 }}>{email}</span> for instructions to reset your password.
+              </p>
+            </SuccessMsg>
+          )}
 
-                    <p style={{ textAlign: 'center', marginTop: '1rem', fontSize: '0.875rem', color: '#64748b' }}>
-                        Remember your password? <br />
-                        <Link to="/login" style={{ color: '#3b82f6', fontWeight: 600, textDecoration: 'none', marginTop: '4px', display: 'inline-block' }}>Back to Sign In</Link>
-                    </p>
-                </AuthCard>
-            </FormSection>
-        </AuthContainer>
-    );
+          <p style={{ textAlign: 'center', marginTop: '1rem', fontSize: '0.875rem', color: '#64748b' }}>
+            Remember your password? <br />
+            <Link to="/login" style={{ color: '#3b82f6', fontWeight: 600, textDecoration: 'none', marginTop: '4px', display: 'inline-block' }}>Back to Sign In</Link>
+          </p>
+        </AuthCard>
+      </FormSection>
+    </AuthContainer>
+  );
 };
 
 export default Recovery;

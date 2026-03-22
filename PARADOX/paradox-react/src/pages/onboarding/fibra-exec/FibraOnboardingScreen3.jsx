@@ -1,27 +1,14 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { useOnboarding } from '../../../context/OnboardingContext';
 import OnboardingLayout from '../../../components/onboarding/OnboardingLayout';
 import { useNavigate } from 'react-router-dom';
-import { AreaChart, BarChart2, PieChart, Activity, Shield, TrendingDown } from 'lucide-react';
+import { Shield, ShieldAlert, ShieldCheck, CheckCircle2 } from 'lucide-react';
 
 const FIBRA_EXEC_STEPS = [
     'Role & Context',
-    'Governance',
-    'Health Priorities',
-    'Capital Planning',
-    'Risk & Compliance',
-    'Communication',
-    'Data & Teams',
+    'Essential KPIs',
+    'Governance Quick-Config',
     'Completion'
-];
-
-const AVAILABLE_KPIS = [
-    { id: 'yield', name: 'Portfolio Yield', icon: TrendingDown, desc: 'Annualized distribution yield vs NAV' },
-    { id: 'occupancy', name: 'Occupancy Rate', icon: Activity, desc: 'Portfolio weighted-average occupancy' },
-    { id: 'leverage', name: 'LTV Ratio', icon: Shield, desc: 'Loan-to-Value regulatory ratio' },
-    { id: 'concentration', name: 'Concentration', icon: PieChart, desc: 'Geo, Sector, and Tenant limits' },
-    { id: 'noi', name: 'NOI Growth', icon: AreaChart, desc: 'Net Operating Income variance' },
-    { id: 'cap_rate', name: 'Cap Rate', icon: BarChart2, desc: 'Weighted average cap rate' }
 ];
 
 const Screen3 = () => {
@@ -29,135 +16,184 @@ const Screen3 = () => {
     const navigate = useNavigate();
 
     const handleNext = () => {
-        if (validate()) {
+        if (isValid) {
             navigate('/onboarding/fibra-exec/step-4');
         }
     };
 
-    const validate = () => {
-        const kpis = formData.monitored_kpis || [];
-        return kpis.length >= 3 && kpis.length <= 7;
-    };
+    const isValid = formData.capital_raise_frequency && formData.typical_raise_size && formData.risk_appetite;
 
-    const toggleKPI = (kpiId) => {
-        const current = formData.monitored_kpis || [];
-        const next = current.includes(kpiId)
-            ? current.filter(id => id !== kpiId)
-            : [...current, kpiId];
-        updateFormData({ monitored_kpis: next });
-    };
+    // Default Risk Appetite to Moderate if missing
+    React.useEffect(() => {
+        if (!formData.risk_appetite) {
+            updateFormData({ risk_appetite: 'MODERATE' });
+        }
+    }, []);
+
+    const frequencyOptions = [
+        { id: 'QUARTERLY', label: 'Quarterly', desc: 'Standard cadence' },
+        { id: 'BIANNUALLY', label: 'Bi-annually', desc: 'Twice a year' },
+        { id: 'ANNUALLY', label: 'Annually', desc: 'Once a year' },
+        { id: 'OPPORTUNISTIC', label: 'Opportunistic', desc: 'Market-dependent' }
+    ];
+
+    const sizeOptions = [
+        { id: '<50M', label: '< $50M USD' },
+        { id: '50M_100M', label: '$50M - $100M USD' },
+        { id: '100M_250M', label: '$100M - $250M USD' },
+        { id: '250M_500M', label: '$250M - $500M USD' },
+        { id: '>500M', label: '> $500M USD' }
+    ];
+
+    const riskProfiles = [
+        {
+            id: 'CONSERVATIVE',
+            label: 'Conservative',
+            icon: ShieldCheck,
+            color: 'text-emerald-400',
+            bg: 'bg-emerald-400/10',
+            border: 'border-emerald-400',
+            points: ['Lower leverage targets (max 50%)', 'Tighter concentration limits', 'Yellow alerts at 80% of regulatory caps']
+        },
+        {
+            id: 'MODERATE',
+            label: 'Moderate (Default)',
+            icon: Shield,
+            color: 'text-accent-baseline',
+            bg: 'bg-accent-baseline/10',
+            border: 'border-accent-baseline',
+            points: ['Balanced strategic approach', 'Industry-standard thresholds (60% leverage)', 'Yellow alerts at 90% of regulatory caps']
+        },
+        {
+            id: 'AGGRESSIVE',
+            label: 'Aggressive',
+            icon: ShieldAlert,
+            color: 'text-amber-400',
+            bg: 'bg-amber-400/10',
+            border: 'border-amber-400',
+            points: ['Higher leverage tolerance (max 65%)', 'Growth-focused strategy', 'Yellow alerts at 95% of regulatory caps']
+        }
+    ];
 
     return (
-        <OnboardingLayout currentStep={3} totalSteps={8} stepTitles={FIBRA_EXEC_STEPS}>
+        <OnboardingLayout currentStep={3} totalSteps={4} stepTitles={FIBRA_EXEC_STEPS}>
             <div className="glass-card p-6">
-                <h2 className="text-2xl font-bold mb-2">Portfolio Health Monitoring</h2>
-                <p className="text-slate-400 text-sm mb-4">Configure your dashboard KPI tiles with custom thresholds for automated alerting.</p>
+                <h2 className="text-2xl font-bold mb-2">Governance Quick-Config</h2>
+                <p className="text-slate-400 text-sm mb-6">Configure essential capital planning context and risk tolerance to tailor your alert and recommendation engines.</p>
 
-                <div className="space-y-6">
-                    {/* KPI Selection */}
-                    <section>
-                        <h3 className="text-xs uppercase tracking-widest font-bold text-accent-baseline mb-4">Select 3-7 Core KPIs</h3>
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                            {AVAILABLE_KPIS.map(kpi => {
-                                const isSelected = formData.monitored_kpis?.includes(kpi.id);
-                                return (
-                                    <button
-                                        key={kpi.id}
-                                        onClick={() => toggleKPI(kpi.id)}
-                                        className={`flex items-start gap-4 p-4 rounded-xl border transition-all text-left ${isSelected ? 'bg-accent-baseline/10 border-accent-baseline' : 'bg-white/5 border-border-dark hover:border-slate-600'
-                                            }`}
-                                    >
-                                        <div className={`p-2 rounded-lg ${isSelected ? 'bg-accent-baseline text-white' : 'bg-white/5 text-slate-500'}`}>
-                                            <kpi.icon className="size-5" />
-                                        </div>
-                                        <div>
-                                            <p className="text-sm font-bold text-slate-200">{kpi.name}</p>
-                                            <p className="text-[10px] text-slate-500 font-medium uppercase tracking-tight leading-tight mt-1">{kpi.desc}</p>
-                                        </div>
-                                    </button>
-                                );
-                            })}
-                        </div>
-                    </section>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    {/* Left Column: Capital Raise Context & Compliance */}
+                    <div className="space-y-6">
+                        <section>
+                            <h3 className="text-xs uppercase tracking-widest font-bold text-accent-baseline mb-4">Capital Planning Context</h3>
+                            <div className="space-y-4">
+                                <div>
+                                    <label className="text-xs font-semibold text-slate-500 mb-2 block">Typical Capital Raise Frequency *</label>
+                                    <div className="grid grid-cols-2 gap-2">
+                                        {frequencyOptions.map(opt => (
+                                            <label key={opt.id} className={`p-2 rounded-lg border transition-all cursor-pointer ${formData.capital_raise_frequency === opt.id ? 'bg-accent-baseline/20 border-accent-baseline' : 'bg-white/5 border-border-dark hover:bg-white/10'}`}>
+                                                <div className="flex items-center gap-2">
+                                                    <input type="radio" name="raise_frequency" className="size-3 border-border-dark bg-transparent text-accent-baseline focus:ring-accent-baseline" checked={formData.capital_raise_frequency === opt.id} onChange={() => updateFormData({ capital_raise_frequency: opt.id })} />
+                                                    <div>
+                                                        <p className="text-xs font-bold text-slate-200">{opt.label}</p>
+                                                        <p className="text-[9px] text-slate-400 uppercase">{opt.desc}</p>
+                                                    </div>
+                                                </div>
+                                            </label>
+                                        ))}
+                                    </div>
+                                </div>
 
-                    {/* Threshold Configurator Preview */}
-                    {formData.monitored_kpis?.length > 0 && (
-                        <section className="bg-white/3 border border-border-dark rounded-xl p-5">
-                            <div className="flex items-center justify-between mb-4">
-                                <h3 className="text-xs uppercase tracking-widest font-bold text-slate-400">Threshold Configuration</h3>
-                                <span className="text-[10px] bg-accent-baseline/20 text-accent-baseline px-2 py-0.5 rounded font-bold uppercase">Mock Data</span>
+                                <div>
+                                    <label className="text-xs font-semibold text-slate-500 mb-2 block">Typical Raise Size *</label>
+                                    <div className="grid grid-cols-2 lg:grid-cols-3 gap-2">
+                                        {sizeOptions.map(opt => (
+                                            <button
+                                                key={opt.id}
+                                                onClick={() => updateFormData({ typical_raise_size: opt.id })}
+                                                className={`py-2 px-1 text-[11px] font-bold rounded-lg border transition-all ${formData.typical_raise_size === opt.id ? 'bg-accent-baseline border-accent-baseline text-white' : 'bg-white/5 border-border-dark text-slate-400 hover:border-slate-500'}`}
+                                            >
+                                                {opt.label}
+                                            </button>
+                                        ))}
+                                    </div>
+                                </div>
                             </div>
+                        </section>
 
-                            <div className="space-y-6">
-                                {AVAILABLE_KPIS.filter(kpi => formData.monitored_kpis.includes(kpi.id)).map(kpi => (
-                                    <div key={kpi.id} className="space-y-3">
-                                        <div className="flex items-center justify-between">
-                                            <p className="text-sm font-bold text-slate-300">{kpi.name}</p>
-                                            <div className="flex gap-2">
-                                                <div className="flex flex-col items-center">
-                                                    <span className="text-[8px] text-slate-500 font-bold uppercase mb-1">Target</span>
-                                                    <input type="text" className="w-16 bg-white/5 border border-border-dark rounded px-2 py-1 text-[10px] text-center" placeholder="5.5%" />
-                                                </div>
-                                                <div className="flex flex-col items-center">
-                                                    <span className="text-[8px] text-slate-500 font-bold uppercase mb-1">Warning</span>
-                                                    <input type="text" className="w-16 bg-white/5 border border-border-dark rounded px-2 py-1 text-[10px] text-center" placeholder="5.2%" />
-                                                </div>
-                                                <div className="flex flex-col items-center">
-                                                    <span className="text-[8px] text-slate-500 font-bold uppercase mb-1">Critical</span>
-                                                    <input type="text" className="w-16 bg-white/5 border border-border-dark rounded px-2 py-1 text-[10px] text-center" placeholder="5.0%" />
-                                                </div>
-                                            </div>
-                                        </div>
-                                        <div className="h-1.5 w-full bg-slate-800 rounded-full overflow-hidden flex">
-                                            <div className="h-full bg-accent-accel w-[60%]" />
-                                            <div className="h-full bg-accent-stressed w-[15%]" />
-                                            <div className="h-full bg-rose-500 w-[25%]" />
-                                        </div>
+                        <section className="pt-2">
+                            <h3 className="text-xs uppercase tracking-widest font-bold text-accent-baseline mb-4">Compliance Standards (Auto-Enabled)</h3>
+                            <div className="bg-background-dark/50 border border-border-dark rounded-lg p-4 space-y-3">
+                                {[
+                                    'CNBV solvency requirements (leverage & distributions)',
+                                    'BMV listing requirements (float & disclosure)',
+                                    'ISR distribution requirements (95% minimum)'
+                                ].map((req, i) => (
+                                    <div key={i} className="flex items-start gap-2">
+                                        <CheckCircle2 size={16} className="text-emerald-500 shrink-0 mt-0.5" />
+                                        <p className="text-xs text-slate-300 leading-tight">{req}</p>
                                     </div>
                                 ))}
                             </div>
                         </section>
-                    )}
+                    </div>
 
-                    {/* Hard Regulatory Caps */}
-                    <section>
-                        <h3 className="text-xs uppercase tracking-widest font-bold text-accent-baseline mb-4">Hard Regulatory Caps</h3>
-                        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                            <div className="space-y-2">
-                                <label className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">Max Leverage (LTV)</label>
-                                <input type="number" className="onboarding-input" defaultValue={60} />
-                                <p className="text-[9px] text-slate-600 font-bold italic">CNBV limit: 65%</p>
+                    {/* Right Column: Risk Appetite Profile */}
+                    <div className="space-y-6">
+                        <section>
+                            <h3 className="text-xs uppercase tracking-widest font-bold text-accent-baseline mb-4">Risk Tolerance Framework *</h3>
+                            <div className="space-y-3">
+                                {riskProfiles.map(profile => {
+                                    const isSelected = formData.risk_appetite === profile.id;
+                                    const Icon = profile.icon;
+                                    return (
+                                        <div
+                                            key={profile.id}
+                                            onClick={() => updateFormData({ risk_appetite: profile.id })}
+                                            className={`p-4 rounded-xl border transition-all cursor-pointer ${isSelected ? `${profile.bg} ${profile.border}` : 'bg-white/5 border-border-dark hover:bg-white/10'}`}
+                                        >
+                                            <div className="flex items-center gap-3 mb-3">
+                                                <input type="radio" checked={isSelected} readOnly className={`size-4 border-border-dark bg-transparent text-${isSelected ? profile.color.replace('text-', '') : 'accent-baseline'} focus:ring-accent-baseline`} />
+                                                <Icon size={20} className={isSelected ? profile.color : 'text-slate-500'} />
+                                                <h4 className={`font-bold ${isSelected ? 'text-white' : 'text-slate-300'}`}>{profile.label}</h4>
+                                            </div>
+                                            <ul className="space-y-1.5 ml-8">
+                                                {profile.points.map((pt, i) => (
+                                                    <li key={i} className="text-xs text-slate-400 flex items-start gap-2 before:content-['•'] before:text-slate-600">
+                                                        <span>{pt}</span>
+                                                    </li>
+                                                ))}
+                                            </ul>
+                                        </div>
+                                    )
+                                })}
                             </div>
-                            <div className="space-y-2">
-                                <label className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">Geo Concentration</label>
-                                <input type="number" className="onboarding-input" defaultValue={45} />
-                                <p className="text-[9px] text-slate-600 font-bold italic">Max single market</p>
-                            </div>
-                            <div className="space-y-2">
-                                <label className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">Sector Concentration</label>
-                                <input type="number" className="onboarding-input" defaultValue={50} />
-                                <p className="text-[9px] text-slate-600 font-bold italic">Max single sector</p>
-                            </div>
-                        </div>
-                    </section>
+                        </section>
+                    </div>
                 </div>
 
-                <div className="flex justify-between mt-6 pt-6 border-t border-border-dark">
-                    <button
-                        className="btn-secondary flex items-center gap-2"
-                        onClick={() => navigate('/onboarding/fibra-exec/step-2')}
-                    >
+                <div className="mt-8 bg-slate-800/50 border border-slate-700 rounded-lg p-4">
+                    <h4 className="text-xs font-bold text-slate-300 mb-1 flex items-center gap-2">
+                        <span className="material-symbols-outlined text-sm">info</span>
+                        Why We Ask This
+                    </h4>
+                    <p className="text-xs text-slate-400">This configures our AI's Capital Raise recommendations (frequency and sizing) and assigns appropriate stress test scenarios based on the shock magnitudes tolerated directly by your selected risk appetite.</p>
+                </div>
+
+                <div className="flex justify-between mt-6 pt-6 border-t border-border-dark items-center">
+                    <button className="btn-secondary flex items-center gap-2" onClick={() => navigate('/onboarding/fibra-exec/step-2')}>
                         <span className="material-symbols-outlined text-lg">arrow_back</span>
                         Back
                     </button>
-                    <button
-                        className="btn-primary flex items-center gap-2"
-                        onClick={handleNext}
-                        disabled={!validate()}
-                    >
-                        Next: Capital Planning
-                        <span className="material-symbols-outlined text-lg">arrow_forward</span>
-                    </button>
+                    <div className="flex items-center gap-6">
+                        <button className="text-xs font-bold text-slate-400 hover:text-white transition-colors uppercase tracking-widest" onClick={() => navigate('/onboarding/fibra-exec/step-4')}>
+                            Skip this step
+                        </button>
+                        <button className="btn-primary flex items-center gap-2" onClick={handleNext} disabled={!isValid}>
+                            Next: Completion
+                            <span className="material-symbols-outlined text-lg">arrow_forward</span>
+                        </button>
+                    </div>
                 </div>
             </div>
         </OnboardingLayout>
