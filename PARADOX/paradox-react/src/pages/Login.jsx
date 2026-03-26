@@ -1,8 +1,7 @@
 // src/pages/Login.jsx
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import styled from 'styled-components';
 import { useNavigate, Link } from 'react-router-dom';
-import { paradoxFindUser, paradoxSaveSession } from '../utils/auth';
 
 const AuthContainer = styled.div`
   min-height: 100vh;
@@ -149,15 +148,22 @@ const ErrorMsg = styled.div`
 
 import { useAuth } from '../context/AuthContext';
 
-// ... (styled components unchanged)
-
 const Login = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
-  const { login } = useAuth();
+  const { user, login } = useAuth();
+
+  // Navigate as soon as auth context confirms the user is set —
+  // avoids the race condition where navigate() fired before
+  // onAuthStateChange had finished updating context state.
+  useEffect(() => {
+    if (user) {
+      navigate('/launchpad', { replace: true });
+    }
+  }, [user, navigate]);
 
   const handleLogin = async (e) => {
     e.preventDefault();
@@ -166,12 +172,13 @@ const Login = () => {
 
     try {
       await login(email, password);
-      navigate('/launchpad');
+      // Navigation is handled by the useEffect above — do NOT navigate here.
     } catch (err) {
       setError(err.message || 'Invalid email or password');
       setLoading(false);
     }
   };
+
 
   return (
     <AuthContainer>

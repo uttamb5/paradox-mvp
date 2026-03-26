@@ -1,7 +1,8 @@
 // src/components/Header.jsx
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import styled from 'styled-components';
 import { useNavigate } from 'react-router-dom';
+import { useScenario } from '../context/ScenarioContext';
 
 const HeaderContainer = styled.header`
   height: 64px;
@@ -151,8 +152,9 @@ const UserMenu = styled.div`
 import { useAuth } from '../context/AuthContext';
 import { getInitials } from '../utils/auth';
 
+
 const Header = () => {
-  const [scenario, setScenario] = useState('baseline');
+  const { scenario, setScenario, triggerRun } = useScenario();
   const [isRunning, setIsRunning] = useState(false);
   const [showUserMenu, setShowUserMenu] = useState(false);
   const { profile, logout } = useAuth();
@@ -160,7 +162,10 @@ const Header = () => {
 
   const handleRun = () => {
     setIsRunning(true);
-    setTimeout(() => setIsRunning(false), 3000);
+    setTimeout(() => {
+      setIsRunning(false);
+      triggerRun();
+    }, 2000);
   };
 
   const handleLogout = async () => {

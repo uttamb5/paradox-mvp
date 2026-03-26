@@ -35,34 +35,34 @@ const features = [
 
 const FeaturesSection = () => {
     return (
-        <section id="features" className="w-full max-w-7xl mx-auto px-8 md:px-12 py-40 md:py-56 z-10">
-            <div className="py-16 md:py-24">
-                <div className="glass-card py-16 px-10 md:py-20 md:px-14 rounded-2xl border border-white/10 flex flex-col items-center text-center">
-                    <h2 className="text-2xl md:text-4xl font-medium text-white mb-6">Absolute Clarity, Boxed in Premium.</h2>
-                    <p className="text-slate-400 text-lg max-w-5xl mx-auto font-light leading-relaxed">
+        <section id="features" className="w-full max-w-7xl mx-auto px-4 sm:px-8 md:px-12 py-16 sm:py-28 md:py-40 z-10">
+            <div className="py-8 sm:py-14 md:py-20">
+                <div className="glass-card py-10 px-6 sm:py-16 sm:px-10 md:py-20 md:px-14 rounded-2xl border border-white/10 flex flex-col items-center text-center">
+                    <h2 className="text-xl sm:text-2xl md:text-4xl font-medium text-white mb-4 sm:mb-6">Absolute Clarity, Boxed in Premium.</h2>
+                    <p className="text-slate-400 text-sm sm:text-base md:text-lg max-w-5xl mx-auto font-light leading-relaxed">
                         PARADOX replaces fragmented spreadsheets with a powerful, centralized intelligence platform built explicitly for Real Estate Investment Trusts.
                     </p>
                 </div>
             </div>
-
-            <div className="flex flex-wrap justify-center gap-x-6 gap-y-12 lg:gap-x-8 lg:gap-y-16">
+            <div className="h-6 md:h-8" aria-hidden="true" />
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8">
                 {features.map((feature, idx) => (
                     <div
                         key={idx}
-                        className="glass-card py-20 px-12 md:py-24 md:px-16 flex flex-col min-w-[300px] flex-1 max-w-2xl break-words group hover:-translate-y-1 hover:border-white/20 hover:bg-white/[0.03] transition-all duration-300 relative overflow-hidden"
+                        className="glass-card py-10 px-8 sm:py-14 sm:px-10 md:py-20 md:px-14 flex flex-col w-full break-words group hover:-translate-y-1 hover:border-white/20 hover:bg-white/[0.03] transition-all duration-300 relative overflow-hidden rounded-xl border border-white/10"
                     >
                         {/* Soft background glow on hover */}
                         <div className={`absolute top-0 right-0 w-48 h-48 rounded-full ${feature.colors.bg} blur-3xl opacity-0 group-hover:opacity-50 transition-opacity duration-700 pointer-events-none`}></div>
 
-                        {/* Top Row: Icon Container */}
-                        <div className={`mx-auto w-14 h-14 rounded-2xl flex items-center justify-center border ${feature.colors.border} ${feature.colors.bg} ${feature.colors.text} mb-8 shadow-inner`}>
-                            <span className="material-symbols-outlined text-2xl">{feature.icon}</span>
+                        {/* Icon */}
+                        <div className={`w-12 h-12 sm:w-14 sm:h-14 rounded-2xl flex items-center justify-center border ${feature.colors.border} ${feature.colors.bg} ${feature.colors.text} mb-6 shadow-inner`}>
+                            <span className="material-symbols-outlined text-xl sm:text-2xl">{feature.icon}</span>
                         </div>
 
-                        {/* Bottom Row: Content */}
-                        <div className="min-w-0 flex flex-col items-center text-center">
-                            <h3 className="text-2xl font-medium text-white mb-4 break-words">{feature.title}</h3>
-                            <p className="text-slate-300 text-base leading-relaxed font-light whitespace-normal break-words">
+                        {/* Content */}
+                        <div className="min-w-0 flex flex-col">
+                            <h3 className="text-lg sm:text-xl md:text-2xl font-medium text-white mb-3 sm:mb-4 break-words">{feature.title}</h3>
+                            <p className="text-slate-300 text-sm sm:text-base leading-relaxed font-light whitespace-normal break-words">
                                 {feature.stats}
                             </p>
                         </div>

@@ -19,6 +19,8 @@ import Recovery from './pages/Recovery';
 import LandingPage from './pages/LandingPage/LandingPage';
 
 import { OnboardingProvider } from './context/OnboardingContext';
+import { ScenarioProvider } from './context/ScenarioContext';
+
 
 // Onboarding Pages
 import RoleSelection from './pages/RoleSelection';
@@ -76,7 +78,7 @@ function App() {
             <Route path="/onboarding/regulator/step-9" element={<RegulatorScreen9 />} />
 
             {/* Dashboard Routes (With Layout and Theme - RESTORED) */}
-            <Route element={<RequireAuth><ThemeProvider theme={theme}><GlobalStyles /><Layout /></ThemeProvider></RequireAuth>}>
+            <Route element={<RequireAuth><ThemeProvider theme={theme}><GlobalStyles /><ScenarioProvider><Layout /></ScenarioProvider></ThemeProvider></RequireAuth>}>
               <Route path="/launchpad" element={<Launchpad />} />
               <Route path="/onboarding/select-role" element={<RoleSelection />} />
               <Route path="/overview" element={<Overview />} />

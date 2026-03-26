@@ -139,25 +139,7 @@ const Launchpad = () => {
                     </ModuleCard>
                 </ModulesGrid>
 
-                <div style={{ padding: '1.5rem', textAlign: 'center', background: 'rgba(255,255,255,0.01)' }}>
-                    <Link to="/overview" style={{
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        gap: '0.75rem',
-                        background: '#3b82f6',
-                        color: 'white',
-                        padding: '1rem 3rem',
-                        borderRadius: '12px',
-                        fontWeight: 700,
-                        textDecoration: 'none',
-                        boxShadow: '0 4px 14px rgba(59, 130, 246, 0.4)',
-                        transition: 'all 0.2s'
-                    }}>
-                        <span>Start Analyzing</span>
-                        <span className="material-symbols-outlined">arrow_forward</span>
-                    </Link>
-                    <p style={{ marginTop: '1rem', fontSize: '10px', color: '#475569', fontWeight: 800, textTransform: 'uppercase', trackingWidest: '0.1em' }}>Version 2.0.0 — PARADOX</p>
-                </div>
+
             </LaunchCard>
         </LaunchContainer>
     );
